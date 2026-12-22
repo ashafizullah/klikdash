@@ -40,4 +40,15 @@
     <string name="account_reject">TOLAK</string>
     <string name="account_rejected">Ditolak. Mobil ini tidak dihubungkan ke akun itu. Buat kode baru kalau ingin menghubungkan ke akunmu.</string>
     <string name="account_linked_desc_account">Mobil ini tersimpan sebagai %1$s di akun KlikBeam %2$s. Ganti nama atau hapus mobil dari aplikasi KlikBeam.</string>
+
+    <string name="account_enc_title">ENKRIPSI LOKASI</string>
+    <string name="account_enc_on">Aktif. Rute, lokasi parkir dan isi penjaga dikunci di headunit ini; hanya HP di akunmu yang bisa membukanya, bukan server KlikBeam.</string>
+    <string name="account_enc_off">Belum aktif. Kunci rute, lokasi parkir dan isi penjaga supaya hanya HP di akunmu yang bisa membukanya, bukan server KlikBeam. Butuh aplikasi KlikBeam versi terbaru.</string>
+    <string name="account_enc_rescan">Perlu dipindai lagi: akun KlikBeam tidak mengenal kunci headunit ini. Perjalanan disimpan di sini dan dikirim setelah QR-nya dipindai.</string>
+    <string name="account_enc_enable">TAMPILKAN QR</string>
+    <string name="account_enc_wait">Menyiapkan QR…</string>
+    <string name="account_enc_steps">Pindai QR ini dengan kamera HP yang sudah masuk ke akun KlikBeam-mu, lalu tekan ENKRIPSI di aplikasinya. QR ini berisi kunci lokasi mobilmu: jangan difoto atau dibagikan.</string>
+    <string name="account_enc_confirm">Lokasi terenkripsi: hanya HP di akun itu yang bisa membukanya.</string>
+    <string name="account_enc_none">Lokasi TIDAK terenkripsi, karena kodenya diketik atau KlikBeam di HP versi lama. Bisa diaktifkan nanti di tab ini.</string>
+    <string name="account_enc_wrong">Kunci enkripsi dari HP tidak cocok dengan QR headunit ini. Tolak, lalu buat kode baru.</string>
 </resources>

@@ -40,4 +40,15 @@
     <string name="account_reject">REJECT</string>
     <string name="account_rejected">Rejected. This car was not linked to that account. Create a new code to link it to yours.</string>
     <string name="account_linked_desc_account">This car is saved as %1$s in the KlikBeam account %2$s. Rename or remove it in the KlikBeam app.</string>
+
+    <string name="account_enc_title">LOCATION ENCRYPTION</string>
+    <string name="account_enc_on">On. Routes, the parking spot and the guard\'s contents are locked on this headunit; only phones on your account can open them, not the KlikBeam server.</string>
+    <string name="account_enc_off">Off. Lock routes, the parking spot and the guard\'s contents so only phones on your account can open them, not the KlikBeam server. Needs the latest KlikBeam app.</string>
+    <string name="account_enc_rescan">Needs a new scan: the KlikBeam account doesn\'t know this headunit\'s key. Trips are kept here and sent once the QR code is scanned.</string>
+    <string name="account_enc_enable">SHOW QR</string>
+    <string name="account_enc_wait">Preparing the QR code…</string>
+    <string name="account_enc_steps">Scan this QR code with the camera of a phone that is signed in to your KlikBeam account, then press ENCRYPT in the app. The code holds your car\'s location key: don\'t photograph or share it.</string>
+    <string name="account_enc_confirm">Locations are encrypted: only phones on that account can open them.</string>
+    <string name="account_enc_none">Locations are NOT encrypted, because the code was typed or KlikBeam on the phone is an old version. You can turn it on later in this tab.</string>
+    <string name="account_enc_wrong">The encryption key from the phone doesn\'t match this headunit\'s QR code. Reject it, then create a new code.</string>
 </resources>

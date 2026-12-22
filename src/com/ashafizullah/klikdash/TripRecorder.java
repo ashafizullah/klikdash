@@ -247,6 +247,33 @@ final class TripRecorder {
             b.append((char) (x + 63));
         }
 
+        static List<double[]> decode(String s) {
+            List<double[]> out = new ArrayList<>();
+            long[] v = new long[2];
+            for (int i = 0; i < s.length(); ) {
+                for (int k = 0; k < 2; k++) {
+                    long x = 0;
+                    int shift = 0, b;
+                    do {
+                        b = s.charAt(i++) - 63;
+                        x |= (long) (b & 0x1f) << shift;
+                        shift += 5;
+                    } while (b >= 0x20);
+                    v[k] += (x & 1) != 0 ? ~(x >> 1) : x >> 1;
+                }
+                out.add(new double[]{v[0] / 1e5, v[1] / 1e5});
+            }
+            return out;
+        }
+
+        /** Paling banyak {@code max} titik berjarak sama, termasuk yang pertama dan terakhir (rute ringkas untuk rekap). */
+        static String mini(List<double[]> pts, int max) {
+            if (pts.size() <= max) return encode(pts);
+            List<double[]> out = new ArrayList<>();
+            for (int i = 0; i < max; i++) out.add(pts.get((int) Math.round(i * (pts.size() - 1) / (double) (max - 1))));
+            return encode(out);
+        }
+
         static List<double[]> simplify(List<double[]> pts, double tolM) {
             if (pts.size() < 3) return new ArrayList<>(pts);
             boolean[] keep = new boolean[pts.size()];

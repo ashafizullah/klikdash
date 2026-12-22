@@ -283,6 +283,9 @@ final class CarGuard {
             try {
                 JSONObject d = Account.call(app, "GET", "/v1/device/guard", auth, null).getJSONObject("data");
                 if (!auth.equals(Account.deviceAuth(app))) return; // dilepas dari akun selama menunggu
+                // Isinya terkunci (CarCrypt). Tidak bisa dibuka: pakai salinan lama, jangan sampai penjaganya hilang diam-diam.
+                d = CarCrypt.guard(CarCrypt.key(app), d);
+                if (d == null) throw new IllegalStateException("penjaga terkunci dengan kunci lain");
                 SharedPreferences.Editor e = Prefs.of(app).edit();
                 if (d.optBoolean("enabled") || d.optBoolean("settingsLock")) e.putString(K_CFG, d.toString()); else e.remove(K_CFG);
                 e.apply();
@@ -307,6 +310,14 @@ final class CarGuard {
             show(false);
         }
         Account.changed();
+    }
+
+    /** Enkripsi lokasi baru aktif: server membuang daftar jaringan yang polos, jadi kirim lagi, dan ambil pengaturan. */
+    static void encrypted() {
+        CarGuard g = instance;
+        if (g == null) return;
+        g.reported.clear();
+        Account.MAIN.post(g::sync);
     }
 
     /** Headunit dilepas dari akun ({@link Account#forget}): buang pengaturan dan keadaan, tutup layar. */
@@ -603,7 +614,9 @@ final class CarGuard {
             }
             if (bt.length() > 0) body.put("bt", bt);
             if (body.length() == 0) return;
-            Account.call(app, "POST", "/v1/device/seen", auth, body.toString());
+            byte[] key = CarCrypt.key(app);
+            Account.call(app, "POST", "/v1/device/seen", auth, (key == null ? body
+                    : new JSONObject().put("sealed", CarCrypt.seen(app, key, body, iso(System.currentTimeMillis())))).toString());
             if (body.has("wifi")) reported.put("wifi:" + wifi, now);
             for (int i = 0; i < bt.length(); i++) reported.put("bt:" + bt.getJSONObject(i).getString("addr"), now);
         } catch (Exception ignored) { } // offline: dicoba lagi saat tersambung berikutnya
@@ -624,8 +637,7 @@ final class CarGuard {
         double[] loc = lastLocation();
         Account.NET.execute(() -> {
             try {
-                JSONObject b = new JSONObject().put("at", iso(at));
-                if (loc != null) b.put("lat", loc[0]).put("lng", loc[1]);
+                JSONObject b = CarCrypt.spot(CarCrypt.key(app), "started", iso(at), loc);
                 Account.call(app, "POST", "/v1/device/started", auth, b.toString());
                 Account.MAIN.post(() -> { if (startPending == pending) startPending = -1; });
             } catch (Exception ignored) { } // dicoba lagi
@@ -647,8 +659,7 @@ final class CarGuard {
         double[] loc = lastLocation();
         Account.NET.execute(() -> {
             try {
-                JSONObject b = new JSONObject().put("at", iso(System.currentTimeMillis()));
-                if (loc != null) b.put("lat", loc[0]).put("lng", loc[1]);
+                JSONObject b = CarCrypt.spot(CarCrypt.key(app), "alert", iso(System.currentTimeMillis()), loc);
                 Account.call(app, "POST", "/v1/device/guard/alert", auth, b.toString());
             } catch (Exception e) {
                 Account.MAIN.post(() -> nextAlert = Math.min(nextAlert, SystemClock.elapsedRealtime() + 30_000));

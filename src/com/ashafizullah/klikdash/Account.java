@@ -149,7 +149,13 @@ final class Account {
         private String poll;
         private volatile boolean cancelled;
 
-        String url() { return "https://" + LINK_PAGE + "#c=" + code; }
+        /** Kunci enkripsi lokasi mobil ini; sampai ke HP hanya lewat QR (fragmen URL tidak dikirim ke server). */
+        final byte[] key = CarCrypt.newKey();
+        /** Hasil di HP (state CONFIRM): terenkripsi, tidak (kode diketik atau KlikBeam lama), atau kuncinya bukan dari QR ini. */
+        static final int ENC_NONE = 0, ENC_OK = 1, ENC_WRONG = 2;
+        volatile int enc = ENC_NONE;
+
+        String url() { return "https://" + LINK_PAGE + "#c=" + code + "&k=" + CarCrypt.b64(key); }
 
         /** "ABCDE-FGHIJ", untuk diketik bila kamera HP tidak bisa membaca QR. */
         String codeText() { return code == null ? "" : code.substring(0, 5) + "-" + code.substring(5); }
@@ -215,6 +221,8 @@ final class Account {
                     if (p.state != Pairing.CONFIRM && !p.answered) {
                         p.account = d.optString("account");
                         p.car = d.getJSONObject("device").optString("name");
+                        JSONObject enc = d.optJSONObject("enc");
+                        p.enc = enc == null ? Pairing.ENC_NONE : CarCrypt.proves(enc, p.key) ? Pairing.ENC_OK : Pairing.ENC_WRONG;
                         p.expiresAt = System.currentTimeMillis() + 10 * 60_000;
                         p.state = Pairing.CONFIRM;
                         changed();
@@ -228,6 +236,9 @@ final class Account {
     }
 
     private static void linked(Context c, Pairing p, JSONObject d) throws org.json.JSONException {
+        // Sebelum tokennya disimpan: tidak ada celah untuk mengirim lokasi polos.
+        CarCrypt.forget(c);
+        if (CarCrypt.proves(d.optJSONObject("enc"), p.key)) CarCrypt.use(c, p.key);
         Prefs.of(c).edit()
                 .putString(K_TOKEN, d.getString("deviceToken"))
                 .putString(K_CAR, d.getJSONObject("device").optString("name"))
@@ -245,7 +256,7 @@ final class Account {
      */
     static void confirm(Context app, Pairing p, boolean approve) {
         Context c = app.getApplicationContext();
-        if (p.state != Pairing.CONFIRM) return;
+        if (p.state != Pairing.CONFIRM || (approve && p.enc == Pairing.ENC_WRONG)) return;
         p.answered = true;
         p.state = Pairing.WAITING;
         changed();
@@ -280,6 +291,7 @@ final class Account {
                 JSONObject d = call(c, "GET", "/v1/device", auth, null).getJSONObject("data");
                 String name = d.optString("name"), account = d.optString("account");
                 if (!auth.equals(deviceAuth(c))) return;
+                encryption(c, d);
                 if ((!name.isEmpty() && !name.equals(carName(c))) || !account.equals(account(c))) {
                     SharedPreferences.Editor e = Prefs.of(c).edit().putString(K_ACCOUNT, account);
                     if (!name.isEmpty()) e.putString(K_CAR, name);
@@ -288,6 +300,82 @@ final class Account {
                 }
             } catch (Exception ignored) { } // offline; DEVICE_UNLINKED sudah ditangani call()
         });
+    }
+
+    // ---------------------------------------------------------------- enkripsi lokasi (CarCrypt)
+
+    /** QR enkripsi untuk mobil yang sudah terhubung, tampil di tab AKUN sampai HP memindainya. */
+    static final class Offer {
+        /** null selama id mobil diambil dari server. */
+        volatile String url;
+        volatile boolean failed;
+        final long until = android.os.SystemClock.elapsedRealtime() + 10 * 60_000;
+    }
+
+    static volatile Offer offer;
+
+    static void startOffer(Context app) {
+        Context c = app.getApplicationContext();
+        Offer o = new Offer();
+        offer = o;
+        changed();
+        pollOffer(c, o);
+    }
+
+    static void cancelOffer() {
+        offer = null;
+        changed();
+    }
+
+    /** Ambil id mobil, lalu tunggu sampai HP mengaktifkan kuncinya. Jaringan putus sesaat tidak menghentikannya. */
+    private static void pollOffer(Context c, Offer o) {
+        if (offer != o) return;
+        if (android.os.SystemClock.elapsedRealtime() > o.until || !linked(c)) {
+            cancelOffer();
+            return;
+        }
+        NET.execute(() -> {
+            String auth = deviceAuth(c);
+            if (offer != o || auth == null) return;
+            try {
+                JSONObject d = call(c, "GET", "/v1/device", auth, null).getJSONObject("data");
+                if (!auth.equals(deviceAuth(c))) return;
+                encryption(c, d);
+                if (CarCrypt.on(c) && !CarCrypt.needsScan(c)) {
+                    cancelOffer();
+                    return;
+                }
+                if (o.url == null) {
+                    o.url = "https://" + LINK_PAGE + "#e=" + d.getString("id") + "&k=" + CarCrypt.b64(CarCrypt.offer(c));
+                    o.failed = false;
+                    changed();
+                }
+            } catch (Exception e) {
+                if (o.url == null && !o.failed) {
+                    o.failed = true;
+                    changed();
+                }
+            }
+            MAIN.postDelayed(() -> pollOffer(c, o), 3000);
+        });
+    }
+
+    /** Cocokkan enkripsi dengan jawaban `GET /v1/device` (thread NET). true bila keadaannya berubah. */
+    private static boolean encryption(Context c, JSONObject device) {
+        if (!CarCrypt.check(c, device)) return false;
+        if (CarCrypt.on(c)) CarGuard.encrypted();
+        changed();
+        return true;
+    }
+
+    /** Server menolak karena enkripsi (409 ENC_…): HP mungkin baru mengaktifkannya. true bila layak dikirim ulang. */
+    private static boolean recheck(Context c, String auth) {
+        try {
+            JSONObject d = call(c, "GET", "/v1/device", auth, null).getJSONObject("data");
+            return auth.equals(deviceAuth(c)) && encryption(c, d) && !CarCrypt.needsScan(c);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ---------------------------------------------------------------- putus
@@ -307,6 +395,8 @@ final class Account {
     /** Token tidak berlaku lagi (diputus dari HP atau akun dihapus): kembali ke keadaan tanpa akun. */
     static void forget(Context c) {
         Prefs.of(c).edit().remove(K_TOKEN).remove(K_CAR).remove(K_ACCOUNT).remove(K_TRIPS).apply();
+        CarCrypt.forget(c);
+        offer = null;
         CarGuard.forget(c); // penjaga milik akun lama: pengaturan, keadaan, dan layarnya ikut hilang
         deleteTree(dir(c));
         MAIN.post(() -> TripService.sync(c));
@@ -333,6 +423,7 @@ final class Account {
     /**
      * Kirim lokasi parkir dan antrean trip, yang lama dulu. Berhenti di galat jaringan atau server (dicoba lagi oleh
      * {@link TripService}); trip yang ditolak server dibuang supaya tidak menyumbat antrean. Thread {@link #NET}.
+     * Isi antrean polos di penyimpanan headunit dan baru dikunci di sini, jadi trip dari sebelum enkripsi aktif ikut terkunci.
      * @return true bila antrean kosong setelahnya
      */
     static boolean flush(Context c) {
@@ -343,8 +434,14 @@ final class Account {
                 String auth = deviceAuth(c);
                 if (auth == null) return true;
                 try {
-                    call(c, "PUT", "/v1/device/parked", auth, readText(parked));
+                    byte[] key = CarCrypt.key(c);
+                    String body = readText(parked);
+                    if (key != null) body = CarCrypt.parked(key, body);
+                    call(c, "PUT", "/v1/device/parked", auth, body);
+                } catch (org.json.JSONException | java.text.ParseException e) {
+                    android.util.Log.w("KlikDash", "file lokasi parkir rusak, dibuang: " + e);
                 } catch (ApiError e) {
+                    if (e.code.startsWith("ENC_") && recheck(c, auth)) return flush(c);
                     if (!e.rejected()) throw e; // ditolak server: buang, supaya tidak menyumbat antrean trip di belakangnya
                     android.util.Log.w("KlikDash", "lokasi parkir ditolak server: " + e.code + " " + e.getMessage());
                 }
@@ -357,8 +454,14 @@ final class Account {
                     String auth = deviceAuth(c);
                     if (auth == null) return true;
                     try {
-                        call(c, "POST", "/v1/device/trips", auth, readText(f));
+                        byte[] key = CarCrypt.key(c);
+                        String body = readText(f);
+                        if (key != null) body = CarCrypt.trip(key, body);
+                        call(c, "POST", "/v1/device/trips", auth, body);
+                    } catch (org.json.JSONException | java.text.ParseException | IndexOutOfBoundsException e) {
+                        android.util.Log.w("KlikDash", "file trip rusak, dibuang: " + e);
                     } catch (ApiError e) {
+                        if (e.code.startsWith("ENC_") && recheck(c, auth)) return flush(c);
                         if (!e.rejected()) throw e;
                         android.util.Log.w("KlikDash", "trip ditolak server: " + e.code + " " + e.getMessage());
                     }
