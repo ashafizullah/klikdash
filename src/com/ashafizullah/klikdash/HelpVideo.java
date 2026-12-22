@@ -68,7 +68,8 @@ final class HelpVideo {
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         ImageView qr = new ImageView(c);
         qr.setImageDrawable(code);
-        int pad = Math.round(10 * dp), size = Math.round(168 * dp);
+        // QR yang dibuat di aplikasi sudah punya tepi putih sendiri dan lebih rapat: beri ruang lebih untuk kotaknya.
+        int pad = Math.round((code instanceof QrCode.QrDrawable ? 4 : 10) * dp), size = Math.round(168 * dp);
         qr.setPadding(pad, pad, pad, pad);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xFFFFFFFF);

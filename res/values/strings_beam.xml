@@ -29,6 +29,8 @@
     <string name="settings_beam_open">BUKA PENERIMA</string>
     <string name="beam_minimize">KECILKAN</string>
     <string name="beam_close">TUTUP</string>
+    <string name="beam_encrypted">TERENKRIPSI</string>
+    <string name="beam_not_encrypted">TIDAK TERENKRIPSI</string>
     <string name="beam_fullscreen">LAYAR PENUH</string>
     <string name="beam_no_overlay">Mode melayang butuh izin tampil di atas aplikasi lain. Aktifkan USB debugging (Pengaturan Android › Opsi pengembang), lalu coba lagi.</string>
     <string name="beam_channel">KlikBeam</string>

@@ -319,16 +319,17 @@ final class QrCode {
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             int n = q.size + 4;
-            float cell = Math.min(b.width(), b.height()) / (float) n;
-            float ox = b.left + (b.width() - cell * n) / 2f, oy = b.top + (b.height() - cell * n) / 2f;
+            // Kotak sebesar piksel bulat: di layar 160 dpi, kotak pecahan membuat QR rapat gagal dipindai.
+            int cell = Math.max(1, Math.min(b.width(), b.height()) / n);
+            int ox = b.left + (b.width() - cell * n) / 2, oy = b.top + (b.height() - cell * n) / 2;
             paint.setColor(0xFFFFFFFF);
             c.drawRect(ox, oy, ox + cell * n, oy + cell * n, paint);
             paint.setColor(0xFF000000);
             for (int y = 0; y < q.size; y++) {
                 for (int x = 0; x < q.size; x++) {
                     if (!q.dark(x, y)) continue;
-                    float l = ox + (x + 2) * cell, t = oy + (y + 2) * cell;
-                    c.drawRect((float) Math.floor(l), (float) Math.floor(t), (float) Math.ceil(l + cell), (float) Math.ceil(t + cell), paint);
+                    int l = ox + (x + 2) * cell, t = oy + (y + 2) * cell;
+                    c.drawRect(l, t, l + cell, t + cell, paint);
                 }
             }
         }

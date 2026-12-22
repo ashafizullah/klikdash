@@ -203,7 +203,7 @@ final class AdbWifi {
         return cachedCert;
     }
 
-    private static byte[] der(int tag, byte[] content) {
+    static byte[] der(int tag, byte[] content) {
         int n = content.length;
         byte[] len = n < 0x80 ? new byte[]{(byte) n}
                 : n < 0x100 ? new byte[]{(byte) 0x81, (byte) n}
@@ -211,7 +211,7 @@ final class AdbWifi {
         return cat(new byte[]{(byte) tag}, len, content);
     }
 
-    private static byte[] cat(byte[]... parts) {
+    static byte[] cat(byte[]... parts) {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         for (byte[] p : parts) o.write(p, 0, p.length);
         return o.toByteArray();

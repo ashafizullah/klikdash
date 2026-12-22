@@ -57,7 +57,7 @@ public final class BeamActivity extends Activity implements BeamHub.Listener {
     private SurfaceView video;
     private View panel;
     private LinearLayout controls;
-    private TextView state, badge;
+    private TextView state, badge, security;
     /** KECILKAN sedang berjalan: onStop tidak perlu mematikan atau membuat jendela melayang lagi. */
     private boolean minimizing;
     int themeBuilt;
@@ -182,6 +182,7 @@ public final class BeamActivity extends Activity implements BeamHub.Listener {
         if (controls.getVisibility() == View.VISIBLE) {
             controls.setVisibility(View.GONE);
         } else {
+            security.setText(BeamHub.encrypted ? R.string.beam_encrypted : R.string.beam_not_encrypted);
             controls.setVisibility(View.VISIBLE);
             ui.postDelayed(hideControls, CONTROLS_MS);
         }
@@ -249,10 +250,14 @@ public final class BeamActivity extends Activity implements BeamHub.Listener {
         return t;
     }
 
-    /** KECILKAN (ke jendela melayang) dan TUTUP; muncul saat video diketuk. */
+    /** Status enkripsi, KECILKAN (ke jendela melayang), dan TUTUP; muncul saat video diketuk. */
     private LinearLayout buildControls() {
         Typeface monoBold = Compat.font(getAssets(), "mono.ttf", "'wdth' 100, 'wght' 700", Typeface.MONOSPACE);
         LinearLayout row = new LinearLayout(this);
+        security = controlButton(R.string.beam_not_encrypted, monoBold, false, null);
+        security.setTextColor(DIM); // keterangan, bukan tombol
+        security.setClickable(false);
+        row.addView(security);
         row.addView(controlButton(R.string.beam_minimize, monoBold, true, v -> minimize()));
         row.addView(controlButton(R.string.beam_close, monoBold, false, v -> {
             BeamHub.close();
@@ -344,8 +349,8 @@ public final class BeamActivity extends Activity implements BeamHub.Listener {
     static final String PAIR_PAGE = "klikapps.ashafizullah.com/beam";
 
     /**
-     * Isi QR pairing: kode, alamat, dan nama layanan Bonjour (BeamServer.register), supaya aplikasi KlikBeam yang
-     * memindainya langsung terisi. Tanpa jaringan: tanpa alamat, HP mencari lewat nama.
+     * Isi QR pairing: kode, alamat, nama layanan Bonjour (BeamServer.register), dan sidik jari sertifikat ({@link BeamTls}),
+     * supaya aplikasi KlikBeam yang memindainya langsung terisi. Tanpa jaringan: tanpa alamat, HP mencari lewat nama.
      */
     static String pairUrl(Context c) {
         List<String> ips = addresses();
@@ -355,7 +360,9 @@ public final class BeamActivity extends Activity implements BeamHub.Listener {
         } catch (java.io.UnsupportedEncodingException e) {
             name = "";
         }
-        return "https://" + PAIR_PAGE + "#c=" + pairingCode(c) + (ips.isEmpty() ? "" : "&h=" + join(ips, ",")) + "&n=" + name;
+        BeamTls tls = BeamTls.get(c);
+        return "https://" + PAIR_PAGE + "#c=" + pairingCode(c) + (ips.isEmpty() ? "" : "&h=" + join(ips, ",")) + "&n=" + name
+                + (tls == null ? "" : "&k=" + tls.fingerprint());
     }
 
     /** QR pairing siap dipasang di kartu (lihat HelpVideo.qrCard); null bila terlalu panjang (tidak terjadi di praktik). */

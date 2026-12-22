@@ -59,6 +59,8 @@ final class BeamHub {
     private static volatile long cooldownUntil;
     /** Ada HP yang lolos handshake (belum tentu sudah mengirim gambar). */
     private static boolean connected;
+    /** Koneksi HP yang sekarang lewat TLS (protokol v2); ditampilkan di tombol layar penuh. */
+    static boolean encrypted;
     /** Home KlikDash sedang di depan (diatur HomeActivity): HP yang menyambung dibuka layar penuh, bukan melayang. */
     static boolean homeFront;
 
@@ -100,7 +102,7 @@ final class BeamHub {
         app = c.getApplicationContext();
         stateRes = R.string.beam_waiting;
         stateArg = null;
-        streaming = reconnecting = connected = false;
+        streaming = reconnecting = connected = encrypted = false;
         decoder = new BeamDecoder(message -> ui.post(() ->
                 Toast.makeText(app, Lang.wrap(app).getString(R.string.beam_decoder_error, message), Toast.LENGTH_LONG).show()));
         ServerEvents events = new ServerEvents();
@@ -206,9 +208,10 @@ final class BeamHub {
 
         @Override public void onWaiting() { post(() -> { if (!streaming) setState(R.string.beam_waiting, null); }); }
 
-        @Override public void onConnected(String from) {
+        @Override public void onConnected(String from, boolean tls) {
             post(() -> {
                 connected = true;
+                encrypted = tls;
                 if (standby) autoShow();
                 if (!streaming) setState(R.string.beam_connected, null);
             });
