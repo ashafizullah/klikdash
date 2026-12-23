@@ -99,6 +99,7 @@ final class Account {
         h.setReadTimeout(20_000);
         h.setRequestMethod(method);
         h.setRequestProperty("Accept", "application/json");
+        h.setRequestProperty("X-KlikDash-Version", Updater.installedVersion(c)); // ditampilkan di halaman admin
         if (auth != null) h.setRequestProperty("Authorization", auth);
         try {
             if (body != null) {
