@@ -58,6 +58,9 @@ public class QuranActivity extends Activity {
     /** Jumlah file audio tersimpan per surah (indeks 1..114), diperbarui tiap status pemutar berubah. */
     int[] have = new int[QuranData.SURAH_COUNT + 1];
     PlayKey kPrev, kPlay, kNext;
+    QuranFull full;
+    /** Layar penuh sedang tampil saat aktivitas dibangun ulang (ganti tema, putar layar): buka lagi setelah teks dimuat. */
+    boolean wantFull;
 
     final Runnable onService = this::refreshPlayer;
 
@@ -87,6 +90,9 @@ public class QuranActivity extends Activity {
         Theme.fill(root);
         root.setFitsSystemWindows(true);
         root.addView(buildUi(), MATCH, MATCH);
+        full = new QuranFull(this);
+        root.addView(full, MATCH, MATCH);
+        wantFull = b != null && b.getBoolean("full");
         root.addView(buildOverlay(), MATCH, MATCH);
         setContentView(root);
 
@@ -262,6 +268,8 @@ public class QuranActivity extends Activity {
         open(QuranService.surah, QuranService.ayah);
         surahList.setSelectionFromTop(Math.max(0, surah - 3), 0);
         refreshPlayer();
+        if (wantFull) full.show();
+        wantFull = false;
         if (en && QuranData.en == null && !prefs.getBoolean("enAsked", false)) askDownloadEn();
     }
 
@@ -272,6 +280,12 @@ public class QuranActivity extends Activity {
 
     /** Terjemahan ayat (indeks global) dalam bahasa antarmuka, null bila belum diunduh. */
     String translation(int g) { return en ? (QuranData.en != null ? QuranData.en[g] : null) : QuranData.indo[g]; }
+
+    static final String BISMILLAH_LATIN = "Bismillāhir-raḥmānir-raḥīm(i).";
+
+    String bismillahTranslation() {
+        return !en ? QuranData.BISMILLAH_ID : QuranData.en != null ? QuranData.BISMILLAH_EN : null;
+    }
 
     String arti(QuranData.Surah q) { return en ? q.artiEn : q.arti; }
 
@@ -289,6 +303,20 @@ public class QuranActivity extends Activity {
     @Override protected void onPause() {
         QuranService.listeners.remove(onService);
         super.onPause();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        b.putBoolean("full", wantFull || full.shown());
+    }
+
+    @Override public void onBackPressed() {
+        if (full.shown()) full.hide(); else super.onBackPressed();
+    }
+
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has && full.shown()) full.bars();
     }
 
     // ---------------------------------------------------------------- layout
@@ -429,8 +457,13 @@ public class QuranActivity extends Activity {
         // Mode di kiri, jauh dari ⏭: sambil menyetir, ketukan ⏭ dulu sering meleset ke sini dan mengubah mode.
         cMode = chip("", this::showModeDialog);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(WRAP, px(64));
-        ml.rightMargin = px(24);
+        ml.rightMargin = px(8);
         bar.addView(cMode, ml);
+        PlayKey kFull = new PlayKey(PlayKey.FULL, () -> full.show());
+        kFull.setContentDescription(getString(R.string.quran_full));
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(px(narrow ? 52 : 64), px(64));
+        fl.rightMargin = px(narrow ? 14 : 24);
+        bar.addView(kFull, fl);
 
         LinearLayout np = new LinearLayout(this);
         np.setOrientation(LinearLayout.VERTICAL);
@@ -532,6 +565,7 @@ public class QuranActivity extends Activity {
         cMode.setLabel(QuranService.modeLabel(this));
         cMode.setOn(QuranService.mode != QuranService.MODE_CONTINUE || QuranService.stopAfter > 0);
         refreshDownload();
+        full.refresh();
 
         // Harus SEBELUM setSelectionFromTop: invalidateViews() menyimpan posisi scroll saat ini
         // (rememberSyncState) dan akan membatalkan lompatan ke ayat yang sedang dibaca.
@@ -891,8 +925,7 @@ public class QuranActivity extends Activity {
             AyahRow r = v instanceof AyahRow ? (AyahRow) v : new AyahRow();
             boolean live = QuranService.active && QuranService.surah == surah;
             if (pos < offset()) {
-                r.bind("BASMALAH", QuranData.BISMILLAH, "Bismillāhir-raḥmānir-raḥīm(i).",
-                        !en ? QuranData.BISMILLAH_ID : QuranData.en != null ? QuranData.BISMILLAH_EN : null,
+                r.bind("BASMALAH", QuranData.BISMILLAH, BISMILLAH_LATIN, bismillahTranslation(),
                         live && QuranService.bismillah, true);
             } else {
                 int a = pos + 1 - offset(), g = QuranData.index(surah, a);
@@ -905,7 +938,7 @@ public class QuranActivity extends Activity {
 
     /** Tombol pemutar dengan ikon yang digambar (tanpa font ikon). */
     class PlayKey extends View {
-        static final int PREV = 0, PLAY = 1, NEXT = 2;
+        static final int PREV = 0, PLAY = 1, NEXT = 2, FULL = 3, CLOSE = 4;
         final int kind;
         boolean playing, down;
         final Paint fill = new Paint(), ink = new Paint(Paint.ANTI_ALIAS_FLAG), stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -937,6 +970,23 @@ public class QuranActivity extends Activity {
             ink.setColor(down || main ? INK : TEXT);
             float cx = w / 2f, cy = h / 2f, r = px(main ? 13 : 10);
             path.rewind();
+            if (kind == FULL || kind == CLOSE) {
+                ink.setStyle(Paint.Style.STROKE);
+                ink.setStrokeWidth(px(3));
+                if (kind == CLOSE) {
+                    c.drawLine(cx - r, cy - r, cx + r, cy + r, ink);
+                    c.drawLine(cx - r, cy + r, cx + r, cy - r, ink);
+                    return;
+                }
+                float k = r * 0.65f; // empat sudut
+                for (int sx = -1; sx <= 1; sx += 2) for (int sy = -1; sy <= 1; sy += 2) {
+                    path.moveTo(cx + sx * (r - k), cy + sy * r);
+                    path.lineTo(cx + sx * r, cy + sy * r);
+                    path.lineTo(cx + sx * r, cy + sy * (r - k));
+                }
+                c.drawPath(path, ink);
+                return;
+            }
             if (main && playing) {
                 c.drawRect(cx - r * 0.8f, cy - r, cx - r * 0.25f, cy + r, ink);
                 c.drawRect(cx + r * 0.25f, cy - r, cx + r * 0.8f, cy + r, ink);

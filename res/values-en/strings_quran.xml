@@ -32,6 +32,8 @@
     <string name="quran_audio_buffering">DOWNLOADING AUDIO…</string>
     <string name="quran_now_playing">%1$s  ·  VERSE %2$d / %3$d</string>
     <string name="quran_reading">▶ PLAYING</string>
+    <string name="quran_full">Full screen</string>
+    <string name="quran_full_exit">Exit full screen</string>
 
     <string name="quran_mode_title">Recitation playback</string>
     <string name="quran_mode_done">Done</string>

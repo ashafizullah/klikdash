@@ -48,7 +48,7 @@ merender animasi 3D (~40% CPU).
   disusun ulang dengan tekan lama (tampilkan 12, 9, 6, atau 4 pintasan: makin sedikit, makin besar jam dan pintasannya, makin mudah dibaca).
 - **Jadwal sholat:** offline, metode Kemenag (JAKIM di Malaysia), lokasi dari GPS, hitung mundur ke waktu sholat berikutnya.
 - **Al-Qur'an:** 114 surah dengan teks dan terjemahan Kemenag, murattal Mishary Rashid Alafasy per ayat, bisa
-  dibaca offline.
+  dibaca offline. Mode layar penuh menampilkan hanya ayat yang sedang dibaca, dengan huruf sebesar yang muat.
 - **Dzikir:** dzikir pagi dan petang dengan penghitung terpandu, dan audio yang tetap diputar di latar sambil
   menyetir (tiap bacaan diulang sebanyak hitungannya dan penghitung ikut bertambah).
 - **Notch pemutar:** selama murattal, dzikir, atau musik aplikasi lain (Spotify, YouTube Music, ...) diputar, bilah

@@ -33,6 +33,8 @@
     <string name="quran_audio_buffering">MENGUNDUH AUDIO…</string>
     <string name="quran_now_playing">%1$s  ·  AYAT %2$d / %3$d</string>
     <string name="quran_reading">▶ DIBACA</string>
+    <string name="quran_full">Layar penuh</string>
+    <string name="quran_full_exit">Tutup layar penuh</string>
 
     <!-- Dialog mode pemutaran -->
     <string name="quran_mode_title">Pemutaran murattal</string>
