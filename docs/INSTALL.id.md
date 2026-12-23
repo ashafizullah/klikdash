@@ -225,6 +225,9 @@ Buka **⚙ › PEMBARUAN** lalu ketuk **CEK UPDATE**; sebelum 1.8.9 tombolnya ad
 memastikan unduhannya ditandatangani kunci yang sama, memasangnya, lalu terbuka lagi. Pengaturan dan audio yang
 sudah diunduh tetap ada.
 
+Sejak 1.12.3, KlikDash juga mengecek versi baru sendiri saat headunit menyala dan menawarkannya ketika mobil berhenti;
+matikan di **⚙ › PEMBARUAN › CEK UPDATE OTOMATIS**.
+
 ![Tab Launcher di Pengaturan](img/settings.png)
 
 ## Kembali ke launcher bawaan

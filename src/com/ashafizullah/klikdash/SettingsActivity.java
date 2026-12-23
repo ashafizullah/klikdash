@@ -535,7 +535,7 @@ public class SettingsActivity extends Activity {
         list.addView(row(getString(R.string.update_title_row), getString(R.string.update_desc, ver, checked == 0
                         ? getString(R.string.update_never_checked) : getString(R.string.update_last_checked, ago(this, checked))),
                 updateKey));
-        boolean au = prefs.getBoolean("autoUpdate", false);
+        boolean au = HomeUpdate.enabled(prefs);
         list.addView(row(getString(R.string.update_auto_title), getString(R.string.update_auto_desc),
                 key(getString(R.string.settings_on), au, () -> setAutoUpdate(true)),
                 key(getString(R.string.settings_off), !au, () -> setAutoUpdate(false))));

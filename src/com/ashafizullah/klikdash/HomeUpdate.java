@@ -1,8 +1,9 @@
 package com.ashafizullah.klikdash;
 
+import android.content.SharedPreferences;
 import android.os.SystemClock;
 
-/** Cek update otomatis saat headunit menyala, bila ⚙ › CEK UPDATE OTOMATIS dinyalakan (bawaan mati). */
+/** Cek update otomatis saat headunit menyala, kecuali ⚙ › CEK UPDATE OTOMATIS dimatikan (bawaan menyala sejak 1.12.3). */
 final class HomeUpdate {
     /** Paling sering sekali per 6 jam (termasuk CEK UPDATE manual): ACC on-off berkali-kali cukup satu cek. */
     static final long EVERY = 6 * 3600_000L;
@@ -17,10 +18,12 @@ final class HomeUpdate {
 
     HomeUpdate(HomeActivity h) { this.h = h; }
 
+    static boolean enabled(SharedPreferences p) { return p.getBoolean("autoUpdate", true); }
+
     /** Saat headunit menyala (boot atau ACC on). */
     void schedule() {
         h.home.removeCallbacks(check);
-        if (!h.prefs.getBoolean("autoUpdate", false)) return;
+        if (!enabled(h.prefs)) return;
         long since = System.currentTimeMillis() - h.prefs.getLong("updateChecked", 0);
         if (since >= 0 && since < EVERY) return; // negatif: jam headunit mundur (belum sinkron), cek saja
         tries = 0;

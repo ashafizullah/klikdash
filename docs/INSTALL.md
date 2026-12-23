@@ -232,6 +232,9 @@ accounts.
 Open **⚙ › PEMBARUAN** (UPDATES) and tap **CEK UPDATE**; before 1.8.9 the button is under **⚙ › LAUNCHER**. If there is a new version, tap **Unduh & pasang**: KlikDash checks
 that the download is signed by the same key, installs it and opens again. Settings and downloaded audio are kept.
 
+Since 1.12.3, KlikDash also checks for a new version by itself when the headunit turns on, and offers it while the car is
+stopped; turn it off under **⚙ › UPDATES › AUTOMATIC UPDATE CHECK**.
+
 ![The Launcher tab in Settings](img/settings.png)
 
 ## Switch back to the stock launcher

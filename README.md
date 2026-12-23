@@ -81,8 +81,8 @@ stock launcher renders a 3D animation nonstop (~40% CPU).
   30 seconds to 10 minutes (**⚙ › Launcher › SCREENSAVER**). Never covers other apps such as Maps or CarPlay.
 - **Settings & updates:** **⚙ SETTINGS** in the quick panel (**☰**; before 1.9.8 a ⚙ button on the home screen), written
   **⚙ › …** in this guide; four themes (AMBER, EMERALD, DAY, and GLOSSY with glass
-  panels), optionally switching between a day and a night theme with the sun; **CEK UPDATE / CHECK UPDATE** installs new versions without a computer, and the optional automatic check
-  (off by default) offers them by itself when the headunit turns on.
+  panels), optionally switching between a day and a night theme with the sun; **CEK UPDATE / CHECK UPDATE** installs new versions without a computer, and the automatic check
+  (on by default, can be turned off) offers them by itself when the headunit turns on; nothing downloads until you tap.
 
 ## Install
 

@@ -82,8 +82,8 @@ merender animasi 3D (~40% CPU).
 - **Pengaturan & pembaruan:** **⚙ PENGATURAN** di panel cepat (**☰**; sebelum 1.9.8 tombol ⚙ di home), ditulis
   **⚙ › …** di panduan ini; empat tema (AMBER, ZAMRUD, SIANG, dan KILAP berpanel kaca),
   yang bisa berganti sendiri antara tema siang dan malam mengikuti matahari (opsional);
-  **CEK UPDATE** memasang versi baru tanpa komputer, dan **CEK UPDATE OTOMATIS** (opsional, bawaan mati)
-  menawarkannya sendiri saat headunit menyala.
+  **CEK UPDATE** memasang versi baru tanpa komputer, dan **CEK UPDATE OTOMATIS** (bawaan menyala, bisa
+  dimatikan) menawarkannya sendiri saat headunit menyala; tidak ada yang diunduh sebelum Anda mengetuk.
 
 ## Pemasangan
 
