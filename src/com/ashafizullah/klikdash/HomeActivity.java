@@ -151,7 +151,7 @@ public class HomeActivity extends Activity {
         sp = getResources().getDisplayMetrics().scaledDensity;
         // Direct boot: saat boot penyimpanan biasa (CE) masih terkunci beberapa detik, dan firmware hanya bisa
         // memilih launcher yang directBootAware. Maka pengaturan disimpan di penyimpanan DE.
-        prefs = openPrefs();
+        prefs = Prefs.of(this);
         apps = new HomeApps(this);
         loc = new HomeLocation(this);
         drawer = new HomeDrawer(this);
@@ -758,22 +758,9 @@ public class HomeActivity extends Activity {
         }, "orientation").start();
     }
 
-    /** Prefs di penyimpanan DE (lihat Prefs); pindahkan sekali dari CE (versi lama) begitu CE sudah terbuka. */
-    SharedPreferences openPrefs() {
-        Context de = createDeviceProtectedStorageContext();
-        // Pindah sekali per proses: moveSharedPreferencesFrom membaca isi folder di disk tiap dipanggil.
-        if (!prefsMoved && getSystemService(UserManager.class).isUserUnlocked()) {
-            de.moveSharedPreferencesFrom(this, "klikdash");
-            prefsMoved = true;
-        }
-        return Prefs.of(this);
-    }
-
-    private static boolean prefsMoved;
-
-    /** Ambil ulang ubin dan lokasi dari disk (lihat openPrefs), juga perubahan dari Pengaturan. */
+    /** Ambil ulang ubin dan lokasi dari disk (lihat Prefs), juga perubahan dari Pengaturan. */
     void reloadPrefs() {
-        prefs = openPrefs();
+        prefs = Prefs.of(this);
         apps.loadSlots();
         loc.reload();
     }

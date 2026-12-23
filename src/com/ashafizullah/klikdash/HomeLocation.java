@@ -78,7 +78,7 @@ final class HomeLocation {
         locApprox = true;
     }
 
-    /** Muat ulang dari prefs (lihat HomeActivity.openPrefs); jadwal dihitung lagi. */
+    /** Muat ulang dari prefs (lihat HomeActivity.reloadPrefs); jadwal dihitung lagi. */
     void reload() {
         load();
         prayDayKey = -1;

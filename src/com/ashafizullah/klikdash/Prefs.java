@@ -20,6 +20,8 @@ import java.util.Set;
  * (homeRotation, clockOkBoot, lat/lon) menyimpan isi kosong itu dan semua pengaturan pengguna hilang. Maka isinya
  * dicerminkan ke "klikdash_backup" (beberapa detik setelah berubah), dan kunci {@link #MARK} menandai isi yang sehat.
  * Dibuka tanpa MARK padahal cadangan punya: kunci yang tidak ada diambil dari cadangan sebelum siapa pun menulis.
+ * Penyebab utamanya sampai 1.12.0: pemindahan pengaturan dari penyimpanan CE. Di headunit yang folder CE dan DE-nya sama,
+ * moveSharedPreferencesFrom menyalin file ke dirinya sendiri lalu menghapusnya. Jangan dipakai lagi.
  */
 final class Prefs {
     private Prefs() { }
@@ -29,7 +31,7 @@ final class Prefs {
     static final String MARK = "prefsGuard";
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** Pengaturan yang dicerminkan (satu instance per proses, kecuali setelah moveSharedPreferencesFrom). */
+    /** Pengaturan yang dicerminkan (satu instance per proses). */
     private static SharedPreferences watched;
     private static Context de;
     private static boolean unreadableReported;
