@@ -122,6 +122,8 @@ final class HomeViews {
         }
 
         boolean dragging, target;
+        /** Ubin kecil di bawah jadwal sholat ({@link AppPane}): tanpa baris keterangan, yang akan menabrak ikonnya. */
+        boolean mini;
 
         boolean quran() {
             HomeApps.App a = idx < SLOTS ? h.apps.appFor(idx) : null;
@@ -143,7 +145,8 @@ final class HomeViews {
             HomeApps apps = h.apps;
             int w = getWidth(), ht = getHeight();
             // Ubin besar (sedikit ubin, layar besar) memperbesar ikon dan tulisan, sampai 1,8×.
-            float k = Math.max(0.55f, Math.min(1.8f, Math.min(w / (float) h.px(180), ht / (float) h.px(190))));
+            float k = mini ? ht / (float) h.px(130)
+                    : Math.max(0.55f, Math.min(1.8f, Math.min(w / (float) h.px(180), ht / (float) h.px(190))));
             int m = Math.round(h.px(16) * k);
             small.setTextSize(h.sp(11) * Math.max(0.85f, Math.min(1.4f, k)));
             boolean all = idx == SLOTS;
@@ -185,7 +188,7 @@ final class HomeViews {
             }
 
             float base = ht - m;
-            if (sub != null) {
+            if (sub != null && !mini) {
                 small.setColor(down ? INK : DIM);
                 CharSequence ss = TextUtils.ellipsize(sub, small, w - m * 2, TextUtils.TruncateAt.END);
                 c.drawText(ss, 0, ss.length(), m, base, small);

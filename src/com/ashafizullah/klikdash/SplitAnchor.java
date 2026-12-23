@@ -10,8 +10,17 @@ import android.os.Bundle;
  * setelah 5 detik bila tidak ada yang dipindah. Diekspor karena dibuka dari shell ADB.
  */
 public final class SplitAnchor extends Activity {
+    private static java.lang.ref.WeakReference<SplitAnchor> last = new java.lang.ref.WeakReference<>(null);
+
+    /** Tutup sekarang ({@link AppPane}: di freeform jangkar tidak tertutup penuh, jadi onStop tidak datang). */
+    static void dismiss() {
+        SplitAnchor a = last.get();
+        if (a != null) a.runOnUiThread(a::finish);
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        last = new java.lang.ref.WeakReference<>(this);
         overridePendingTransition(0, 0);
         getWindow().getDecorView().postDelayed(this::finish, 5000);
     }

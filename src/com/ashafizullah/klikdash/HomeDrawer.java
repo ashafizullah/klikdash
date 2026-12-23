@@ -242,6 +242,7 @@ final class HomeDrawer {
         search.setText(""); // juga menyaring ulang
         filter();
         grid.setSelection(0);
+        if (h.pane != null) h.pane.raise();
         h.home.setVisibility(View.GONE);
         view.setVisibility(View.VISIBLE);
         view.requestFocus();
@@ -254,6 +255,7 @@ final class HomeDrawer {
         search.setText("");
         view.setVisibility(View.GONE);
         h.home.setVisibility(View.VISIBLE);
+        if (h.pane != null) h.pane.update();
     }
 
     void onPick(HomeApps.App a) {

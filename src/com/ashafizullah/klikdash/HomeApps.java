@@ -291,6 +291,7 @@ final class HomeApps {
 
     void launch(ComponentName cn) {
         h.userLaunch = true;
+        if (h.pane != null && h.pane.launch(cn)) return;
         if (SplitScreen.reopen(cn)) return;
         Intent i = new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)

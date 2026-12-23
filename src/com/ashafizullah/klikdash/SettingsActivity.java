@@ -301,6 +301,18 @@ public class SettingsActivity extends Activity {
             counts[i].minWidth = px(56);
         }
         look.add(row(getString(R.string.settings_tiles_title), getString(R.string.settings_tiles_desc), counts));
+        if (AppPane.supported()) {
+            android.content.ComponentName on = AppPane.get(this, prefs);
+            String name = on != null ? StartApp.label(this, on) : null;
+            if (name != null && name.length() > 14) name = name.substring(0, 13) + "…";
+            look.add(row(getString(R.string.settings_pane_title), getString(R.string.settings_pane_desc),
+                    key(getString(R.string.settings_pane_off), on == null, () -> {
+                        prefs.edit().remove(AppPane.PREF).apply();
+                        rebuildKeepScroll(); // home dibangun ulang saat tampil lagi
+                    }),
+                    key(name == null ? getString(R.string.settings_pane_other)
+                            : getString(R.string.settings_pane_other_on, name.toUpperCase(Lang.locale())), on != null, this::pickPane)));
+        }
 
 
         list.addView(group(GROUP_LOOK, getString(R.string.settings_group_look), dots(
@@ -810,6 +822,31 @@ public class SettingsActivity extends Activity {
         form.addView(label(name), ll);
         form.addView(e, new LinearLayout.LayoutParams(MATCH, multi ? WRAP : px(52)));
         return e;
+    }
+
+    /** TAMPILAN HOME › APLIKASI LAIN: pilih satu aplikasi dari Semua Aplikasi. */
+    void pickPane() {
+        java.util.List<String[]> apps = StartApp.choices(this);
+        String[] names = new String[apps.size()];
+        for (int i = 0; i < names.length; i++) names[i] = apps.get(i)[1];
+        showDark(new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.settings_pane_pick))
+                .setItems(names, (d, w) -> setPane(android.content.ComponentName.unflattenFromString(apps.get(w)[0])))
+                .setNegativeButton(getString(R.string.common_cancel), null));
+    }
+
+    /** Aplikasi di home: perlu ADB, jadi izinnya diminta di sini, bukan saat home tampil. */
+    void setPane(android.content.ComponentName cn) {
+        Tweaks.askAsync(AppPane.PREPARE, () -> Notice.info(this, getString(R.string.home_adb_allow)), r -> runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (r != Tweaks.DONE) {
+                HelpVideo.fail(this, getString(HomeSwitch.failure(this, r)), HelpVideo.forAdb(this, r));
+                return;
+            }
+            prefs.edit().putString(AppPane.PREF, cn.flattenToString()).apply();
+            rebuildKeepScroll();
+            Notice.ok(this, getString(R.string.settings_pane_done));
+        }));
     }
 
     /** Daftar pintasan yang tampil di home; ketuk satu untuk mengganti atau mengosongkannya, lalu kembali ke daftar ini. */

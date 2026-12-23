@@ -216,6 +216,7 @@ final class Sheet {
 
     void show() {
         if (a.isFinishing() || a.isDestroyed()) return;
+        if (a instanceof HomeActivity && ((HomeActivity) a).pane != null) ((HomeActivity) a).pane.raise();
         d.show();
         Notice.track(d);
     }

@@ -200,7 +200,10 @@ public class HomeActivity extends Activity {
         drawerView.setVisibility(View.GONE);
         root.addView(home, MATCH, MATCH);
         notch = new MediaNotch(this, fBold, fMonoBold);
-        root.addView(notch, MediaNotch.params(dp)); // di bawah laci aplikasi, yang menutupinya saat dibuka
+        FrameLayout.LayoutParams np = MediaNotch.params(dp);
+        // Aplikasi di home menutupi tengah layar: notch ke tengah panel jam.
+        if (pane != null && !portrait) np.rightMargin = Math.round((wDp - paneLeft) / 2 * dp);
+        root.addView(notch, np); // di bawah laci aplikasi, yang menutupinya saat dibuka
         quick = new QuickPanel(this);
         root.addView(drawerView, MATCH, MATCH);
         root.addView(quick, MATCH, MATCH);
@@ -328,6 +331,7 @@ public class HomeActivity extends Activity {
         if (safe || Theme.stale(this, themeBuilt)) return;
         reloadPrefs();
         if (HomeApps.tileCount(prefs) != shown + 1) { recreate(); return; } // jumlah ubin diganti di Pengaturan
+        if (!java.util.Objects.equals(AppPane.get(this, prefs), pane != null ? pane.cn : null)) { recreate(); return; }
         refreshLock(); // PIN bisa diatur atau dihapus di Pengaturan
         keepOrientation();
         StartApp.attach(this);
@@ -380,6 +384,7 @@ public class HomeActivity extends Activity {
             ScreenLock.setLocked(prefs, true);
             if (drawer.isOpen()) drawer.close();
             refreshLock();
+            if (pane != null) pane.raise(); // terkunci: aplikasi di home juga tidak bisa disentuh
             Notice.info(this, getString(R.string.lock_locked));
             return;
         }
@@ -452,7 +457,7 @@ public class HomeActivity extends Activity {
             if (!resumed || Screensaver.seconds(prefs) == 0) return;
             // Ada yang tampil di atas home (dialog, laci, sambutan, atau KlikBeam melayang yang sedang ditonton; sentuhan di
             // jendela itu tidak sampai ke home): coba lagi nanti, jangan menutupinya.
-            if (overlaid() || BeamHub.running()) {
+            if (overlaid() || BeamHub.running() || pane != null && pane.shown()) {
                 home.postDelayed(this, 30_000);
                 return;
             }
@@ -596,7 +601,17 @@ public class HomeActivity extends Activity {
     @Override public void onTopResumedActivityChanged(boolean top) {
         super.onTopResumedActivityChanged(top);
         SplitScreen.home(top);
+        if (pane != null) pane.top(top);
     }
+
+    /** Dialog di atas home ditutup. */
+    @Override public void onWindowFocusChanged(boolean focus) {
+        super.onWindowFocusChanged(focus);
+        if (focus && pane != null) pane.update();
+    }
+
+    /** Aplikasi pilihan pengguna di tempat kotak pintasan (Pengaturan › TAMPILAN HOME); null = kotak pintasan. */
+    AppPane pane;
 
     @Override protected void onPause() {
         Guard.shown(this); // tertutup aplikasi lain (mis. Al-Qur'an dibuka saat boot) sebelum frame pertama: bukan gagal
@@ -663,7 +678,7 @@ public class HomeActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (safe) return;
+        if (safe || intent.getBooleanExtra(AppPane.RAISE, false)) return;
         loc.applyExtras(intent);
         Account.applyExtras(this, intent);
         if (drawer.isOpen()) drawer.close();
@@ -683,6 +698,7 @@ public class HomeActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (!safe) {
+            if (pane != null) pane.close();
             update.cancel();
             loc.stop();
             unregisterReceiver(timeRx);
@@ -829,15 +845,24 @@ public class HomeActivity extends Activity {
     /** Jarak terkecil jam–kecepatan (dp): garis pemisah 1dp dengan 12dp di tiap sisinya; ikut dihitung saat jam diukur. */
     static final int SPEED_GAP = 25;
 
+    /** Lebar bagian kiri (panel jam) beserta tepinya, dp. */
+    float paneLeft;
+
     View buildHome() {
         int n = HomeApps.tileCount(prefs);
         shown = n - 1;
+        android.content.ComponentName paneCn = AppPane.get(this, prefs);
+        pane = paneCn != null ? new AppPane(this, paneCn) : null;
+        if (pane != null) n = 12; // panel jam sempit: sisanya untuk aplikasi itu
+        // Aplikasi di home: pintasan pertama dan SEMUA pindah ke baris kecil di bawah jadwal sholat, menggantikan penggaris.
+        int mini = pane == null ? 0 : hDp < 500 ? 56 : 72;
         // Lebih sedikit ubin (9, 6, 4): panel jam lebih besar. Jam, kecepatan, tanggal, dan jadwal sholat membesar
         // sejauh tinggi layar masih cukup bersama penggaris 24 jam; batas itu sudah tercapai di 9 ubin, jadi 6 dan 4
         // memakai panel jam yang sama dan lebar sisanya untuk ubin yang lebih besar.
         int big = n == 12 ? 0 : 1;
-        float k = 1 + 0.06f * big; // skala tulisan panel jam selain jam dan kecepatan
-        float panelH = portrait ? hDp * (0.42f + 0.06f * big) : hDp;
+        boolean tight = pane != null && !portrait && hDp < 560; // baris pintasan kecil harus tetap muat, mis. 800×480
+        float k = tight ? 0.85f : 1 + 0.06f * big; // skala tulisan panel jam selain jam dan kecepatan
+        float panelH = portrait ? hDp * (pane != null ? 0.5f : 0.42f + 0.06f * big) : hDp;
         boolean shortPanel = panelH < 560; // tidak cukup tinggi untuk penggaris 24 jam
 
         // Jam sebesar mungkin: jam dan kecepatan 3 digit (ukurannya 0,43 × jam) muat berdampingan di lebar panel, dan
@@ -854,12 +879,12 @@ public class HomeActivity extends Activity {
         float clockLine = (fmc.descent - fmc.ascent) / 100 / dp; // tinggi baris jam, dp per sp
         // Tema kilap: panel jam jadi kartu kaca dengan jarak dalam `inset` di tiap sisi; jarak ke ubin menyempit.
         // `edge`: jarak tepi layar ke panel jam dan ubin.
-        int inset = Theme.gloss() ? 16 : 0, sep = Theme.gloss() ? 13 : 57, edge = 24;
+        int inset = Theme.gloss() ? 16 : 0, sep = Theme.gloss() ? 13 : 57, edge = tight ? 12 : 24;
         float spDp = sp / dp, availH = (portrait ? panelH - 24 : screenH - 2 * edge) - 2 * inset;
         // Tombol JADIKAN TAMPILAN UTAMA (48 + jarak 14) ikut dihitung bila tampil; lihat refreshDefaultHome.
         reservedDefault = knownDefault != null && !knownDefault;
         float fixed = 48 + 14 * spDp + 42 + 1.3f * (18 + (panelH < 560 ? 28 : 36) + 13) * k * spDp + 14 + 104 * k
-                + (shortPanel ? 0 : 74) + (reservedDefault ? 62 : 0);
+                + (pane != null ? mini + 12 : shortPanel ? 0 : 74) + (reservedDefault ? 62 : 0);
         float clockFit = (availH - fixed - 8) / clockLine;
         // Layar pendek (mis. 1280×720 dengan density 180 dan huruf sistem besar): jam sudah di ukuran terkecil (56) dan
         // isi panel tetap terlalu tinggi, sehingga di tema kilap bingkai kartu memotong penggaris dan hitung mundur
@@ -881,7 +906,7 @@ public class HomeActivity extends Activity {
                         Math.max(wDp * 0.34f, Math.min(150 + 40 * big, clockFit) * per100 / 100 + 64 + SPEED_GAP + 2 * inset)));
         float clockSp = Math.min(150 + 40 * big, (leftDp - 24 - SPEED_GAP - 2 * inset) / per100 * 100);
         if (big == 0) clockSp = Math.min(clockSp, panelH * 0.21f);
-        clockSp = Math.max(56, Math.min(clockSp, clockFit));
+        clockSp = Math.max(tight ? 40 : 56, Math.min(clockSp, clockFit));
 
         float gridW = portrait ? wDp - 48 : wDp - 2 * edge - leftDp - sep;
         cols = n == 4 ? 2 : n == 12 && !portrait && gridW >= 600 ? 4 : 3;
@@ -1025,8 +1050,24 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(MATCH, px(56));
         gl.topMargin = px(18);
         left.addView(gauge, gl);
-        if (shortPanel) gauge.setVisibility(View.GONE);
+        if (shortPanel || pane != null) gauge.setVisibility(View.GONE);
+        if (pane != null) {
+            LinearLayout line = new LinearLayout(this);
+            int count = Math.min(4, shown + 1);
+            for (int c = 0; c < count; c++) {
+                int idx = c == count - 1 ? HomeApps.SLOTS : c;
+                tiles[idx] = new HomeViews.Tile(this, idx);
+                tiles[idx].mini = true;
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, MATCH, 1f);
+                if (c > 0) lp.leftMargin = px(8);
+                line.addView(tiles[idx], lp);
+            }
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(MATCH, px(mini));
+            ll.topMargin = px(12);
+            left.addView(line, ll);
+        }
 
+        paneLeft = edge + leftDp + edge;
         row.addView(left, portrait ? new LinearLayout.LayoutParams(MATCH, px(panelH - 24 + grow))
                 : new LinearLayout.LayoutParams(px(leftDp), MATCH));
 
@@ -1039,6 +1080,11 @@ public class HomeActivity extends Activity {
         else { vl.leftMargin = px(half); vl.rightMargin = px(sep - 1 - half); }
         if (Theme.gloss()) div.setVisibility(View.INVISIBLE); // tepi kartu kaca sudah memisahkan
         row.addView(div, vl);
+
+        if (pane != null) {
+            row.addView(pane.view, portrait ? new LinearLayout.LayoutParams(MATCH, 0, 1f) : new LinearLayout.LayoutParams(0, MATCH, 1f));
+            return row;
+        }
 
         LinearLayout g = new LinearLayout(this);
         g.setOrientation(LinearLayout.VERTICAL);
