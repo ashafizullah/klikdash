@@ -1102,10 +1102,12 @@ public class SettingsActivity extends Activity {
         Account.Offer o = Account.offer;
         boolean on = CarCrypt.on(this), rescan = CarCrypt.needsScan(this);
         if (o == null) {
-            String desc = getString(rescan ? R.string.account_enc_rescan : on ? R.string.account_enc_on : R.string.account_enc_off);
-            return on && !rescan ? row(getString(R.string.account_enc_title), desc)
+            boolean auto = CarCrypt.unverified(this);
+            String desc = getString(rescan ? auto ? R.string.account_enc_rescan_auto : R.string.account_enc_rescan
+                    : !on ? R.string.account_enc_off : auto ? R.string.account_enc_auto : R.string.account_enc_on);
+            return on && !rescan && !auto ? row(getString(R.string.account_enc_title), desc)
                     : row(getString(R.string.account_enc_title), desc,
-                            key(getString(R.string.account_enc_enable), true, () -> Account.startOffer(this)));
+                            key(getString(on && !rescan ? R.string.account_enc_verify : R.string.account_enc_enable), !on || rescan, () -> Account.startOffer(this)));
         }
         if (o.url == null) {
             return row(getString(R.string.account_enc_title), getString(o.failed ? R.string.account_pair_offline : R.string.account_enc_wait),
@@ -1120,9 +1122,14 @@ public class SettingsActivity extends Activity {
         side.addView(text(getString(R.string.account_enc_title), fBold, 24, TEXT));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(MATCH, WRAP);
         dl.topMargin = px(8);
-        side.addView(paragraph(getString(R.string.account_enc_steps)), dl);
+        side.addView(paragraph(getString(o.verify ? R.string.account_enc_verify_steps : R.string.account_enc_steps)), dl);
         LinearLayout keys = new LinearLayout(this);
         keys.addView(key(getString(R.string.common_cancel).toUpperCase(Lang.locale()), false, Account::cancelOffer), new LinearLayout.LayoutParams(WRAP, px(52)));
+        if (o.verify) {
+            LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(WRAP, px(52));
+            vl.leftMargin = px(8);
+            keys.addView(key(getString(R.string.account_enc_verified), true, () -> Account.verified(this)), vl);
+        }
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(WRAP, WRAP);
         kl.topMargin = px(20);
         side.addView(keys, kl);

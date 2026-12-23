@@ -309,6 +309,8 @@ final class Account {
         /** null selama id mobil diambil dari server. */
         volatile String url;
         volatile boolean failed;
+        /** Mencocokkan kunci hasil serah terima; hasilnya tampil di HP, dan pemilik menutup QR ini sendiri. */
+        volatile boolean verify;
         final long until = android.os.SystemClock.elapsedRealtime() + 10 * 60_000;
     }
 
@@ -320,6 +322,11 @@ final class Account {
         offer = o;
         changed();
         pollOffer(c, o);
+    }
+
+    static void verified(Context app) {
+        CarCrypt.verified(app.getApplicationContext());
+        cancelOffer();
     }
 
     static void cancelOffer() {
@@ -341,12 +348,15 @@ final class Account {
                 JSONObject d = call(c, "GET", "/v1/device", auth, null).getJSONObject("data");
                 if (!auth.equals(deviceAuth(c))) return;
                 encryption(c, d);
-                if (CarCrypt.on(c) && !CarCrypt.needsScan(c)) {
+                if (offer != o) return;
+                // QR-nya dipindai, atau (serah terima selesai selagi QR tampil) isinya berubah jadi QR verifikasi.
+                if (CarCrypt.on(c) && !CarCrypt.needsScan(c) && (!CarCrypt.unverified(c) || o.url != null && !o.verify)) {
                     cancelOffer();
                     return;
                 }
                 if (o.url == null) {
-                    o.url = "https://" + LINK_PAGE + "#e=" + d.getString("id") + "&k=" + CarCrypt.b64(CarCrypt.offer(c));
+                    o.verify = CarCrypt.unverified(c) && !CarCrypt.needsScan(c);
+                    o.url = "https://" + LINK_PAGE + "#e=" + d.getString("id") + CarCrypt.offer(c);
                     o.failed = false;
                     changed();
                 }
@@ -362,10 +372,33 @@ final class Account {
 
     /** Cocokkan enkripsi dengan jawaban `GET /v1/device` (thread NET). true bila keadaannya berubah. */
     private static boolean encryption(Context c, JSONObject device) {
-        if (!CarCrypt.check(c, device)) return false;
+        boolean changed = CarCrypt.check(c, device);
+        String auth = deviceAuth(c);
+        try {
+            JSONObject h = auth == null ? null : CarCrypt.handover(c, device);
+            if (h != null) call(c, "PUT", "/v1/device/handover", auth, h.toString());
+        } catch (Exception e) {
+            android.util.Log.w("KlikDash", "serah terima kunci gagal, dicoba lagi nanti: " + e);
+        }
+        if (!changed) return false;
         if (CarCrypt.on(c)) CarGuard.encrypted();
         changed();
         return true;
+    }
+
+    /**
+     * Tiap sinkronisasi {@link CarGuard}: serahkan kunci ke HP bila ditawari, mulai memakainya, atau ketahui bahwa enkripsi
+     * disetel ulang dari HP sebelum ada unggahan yang ditolak (thread NET).
+     */
+    static void autoEncrypt(Context c) {
+        String auth = deviceAuth(c);
+        if (auth != null) recheck(c, auth);
+    }
+
+    /** Laporan ditolak karena enkripsi baru saja aktif: periksa sekarang, pemanggil mengirim ulang nanti (thread NET). */
+    static void rejected(Context c, Exception e) {
+        String auth = deviceAuth(c);
+        if (auth != null && e instanceof ApiError && ((ApiError) e).code.startsWith("ENC_")) recheck(c, auth);
     }
 
     /** Server menolak karena enkripsi (409 ENC_…): HP mungkin baru mengaktifkannya. true bila layak dikirim ulang. */

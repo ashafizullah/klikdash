@@ -280,6 +280,7 @@ final class CarGuard {
         nextSync = now + SYNC_MS;
         lastSyncTry = now;
         Account.NET.execute(() -> {
+            Account.autoEncrypt(app);
             try {
                 JSONObject d = Account.call(app, "GET", "/v1/device/guard", auth, null).getJSONObject("data");
                 if (!auth.equals(Account.deviceAuth(app))) return; // dilepas dari akun selama menunggu
@@ -640,7 +641,7 @@ final class CarGuard {
                 JSONObject b = CarCrypt.spot(CarCrypt.key(app), "started", iso(at), loc);
                 Account.call(app, "POST", "/v1/device/started", auth, b.toString());
                 Account.MAIN.post(() -> { if (startPending == pending) startPending = -1; });
-            } catch (Exception ignored) { } // dicoba lagi
+            } catch (Exception e) { Account.rejected(app, e); } // dicoba lagi
         });
     }
 
@@ -662,6 +663,7 @@ final class CarGuard {
                 JSONObject b = CarCrypt.spot(CarCrypt.key(app), "alert", iso(System.currentTimeMillis()), loc);
                 Account.call(app, "POST", "/v1/device/guard/alert", auth, b.toString());
             } catch (Exception e) {
+                Account.rejected(app, e);
                 Account.MAIN.post(() -> nextAlert = Math.min(nextAlert, SystemClock.elapsedRealtime() + 30_000));
             }
         });

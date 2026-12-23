@@ -43,12 +43,17 @@
 
     <string name="account_enc_title">ENKRIPSI LOKASI</string>
     <string name="account_enc_on">Aktif. Rute, lokasi parkir dan isi penjaga dikunci di headunit ini; hanya HP di akunmu yang bisa membukanya, bukan server KlikBeam.</string>
-    <string name="account_enc_off">Belum aktif. Kunci rute, lokasi parkir dan isi penjaga supaya hanya HP di akunmu yang bisa membukanya, bukan server KlikBeam. Butuh aplikasi KlikBeam versi terbaru.</string>
+    <string name="account_enc_off">Belum aktif. Rute, lokasi parkir dan isi penjaga akan dikunci supaya hanya HP di akunmu yang bisa membukanya, bukan server KlikBeam. Menyala sendiri saat KlikBeam versi terbaru dibuka di HP, atau sekarang juga dengan memindai QR.</string>
     <string name="account_enc_rescan">Perlu dipindai lagi: akun KlikBeam tidak mengenal kunci headunit ini. Perjalanan disimpan di sini dan dikirim setelah QR-nya dipindai.</string>
     <string name="account_enc_enable">TAMPILKAN QR</string>
     <string name="account_enc_wait">Menyiapkan QR…</string>
     <string name="account_enc_steps">Pindai QR ini dengan kamera HP yang sudah masuk ke akun KlikBeam-mu, lalu tekan ENKRIPSI di aplikasinya. QR ini berisi kunci lokasi mobilmu: jangan difoto atau dibagikan.</string>
     <string name="account_enc_confirm">Lokasi terenkripsi: hanya HP di akun itu yang bisa membukanya.</string>
-    <string name="account_enc_none">Lokasi TIDAK terenkripsi, karena kodenya diketik atau KlikBeam di HP versi lama. Bisa diaktifkan nanti di tab ini.</string>
+    <string name="account_enc_none">Lokasi belum terenkripsi, karena kodenya diketik atau KlikBeam di HP versi lama. Enkripsi menyala sendiri saat KlikBeam versi terbaru dibuka di HP, atau lewat QR di tab ini.</string>
     <string name="account_enc_wrong">Kunci enkripsi dari HP tidak cocok dengan QR headunit ini. Tolak, lalu buat kode baru.</string>
+    <string name="account_enc_auto">Aktif otomatis. Rute, lokasi parkir dan isi penjaga dikunci di headunit ini; hanya HP di akunmu yang bisa membukanya. Pindai QR sekali untuk memastikan kuncinya tidak pernah ditukar di jalan.</string>
+    <string name="account_enc_rescan_auto">Menunggu kunci baru: enkripsi di akun KlikBeam disetel ulang. Buka KlikBeam di HP, atau pindai QR. Perjalanan disimpan di sini dulu dan dikirim setelahnya.</string>
+    <string name="account_enc_verify">VERIFIKASI</string>
+    <string name="account_enc_verify_steps">Pindai QR ini dengan kamera HP yang sudah masuk ke akun KlikBeam-mu. Tekan COCOK hanya kalau KlikBeam menampilkan \"terverifikasi\". QR ini berisi kunci lokasi mobilmu: jangan difoto atau dibagikan.</string>
+    <string name="account_enc_verified">COCOK</string>
 </resources>

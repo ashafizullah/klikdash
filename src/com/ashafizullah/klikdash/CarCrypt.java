@@ -10,8 +10,13 @@ import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.security.spec.ECGenParameterSpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -19,13 +24,15 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 import javax.crypto.Cipher;
+import javax.crypto.KeyAgreement;
 import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Enkripsi end-to-end data lokasi, sisi headunit (rancangan: klikbeam/docs/E2E.md). Kunci mobil dibuat di sini dan hanya
- * sampai ke HP lewat QR di tab AKUN; server KlikBeam cuma menyimpan hasil enkripsinya. Yang dikunci: rute, lokasi parkir,
+ * Enkripsi end-to-end data lokasi, sisi headunit (rancangan: klikbeam/docs/E2E.md). Kunci mobil dibuat di sini dan sampai
+ * ke HP lewat QR di tab AKUN, atau tanpa scan: terkunci dengan kunci publik HP pemilik ({@link #handover}). Server
+ * KlikBeam cuma menyimpan hasil enkripsinya. Yang dikunci: rute, lokasi parkir,
  * lokasi saat dinyalakan dan saat penjaga terpicu, jaringan yang pernah tersambung, dan isi penjaga anti-maling.
  *
  * <p>Sekali aktif, lokasi tidak pernah lagi dikirim polos sampai headunit dilepas dari akun ({@link #forget}), apa pun
@@ -34,6 +41,11 @@ import javax.crypto.spec.SecretKeySpec;
 final class CarCrypt {
     /** Kunci yang dipakai; kunci baru yang QR-nya menunggu di-scan; daftar jaringan; server tidak mengenal kuncinya. */
     private static final String K_KEY = "e2eKey", K_PENDING = "e2ePending", K_SEEN = "e2eSeen", K_RESCAN = "e2eRescan";
+    /**
+     * Serah terima tanpa QR: "kunci publik HP|kunci baru" yang menunggu dibuka HP, dan kunci publik yang dipakai bila kunci
+     * sekarang datang dari situ (hilang setelah diverifikasi lewat QR). Kunci ini tidak pernah sama dengan {@link #K_PENDING}.
+     */
+    private static final String K_AUTO = "e2eAuto", K_VIA = "e2eVia";
     private static final int SEEN_MAX = 20, SEEN_SEALED_MAX = 8_000, MINI_POINTS = 120; // batas server
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -49,29 +61,64 @@ final class CarCrypt {
     /** Server tidak (lagi) mengenal kunci ini, mis. enkripsi disetel ulang dari HP: QR perlu di-scan lagi. */
     static boolean needsScan(Context c) { return Prefs.of(c).getBoolean(K_RESCAN, false); }
 
+    /** Kunci sekarang diserahkan lewat server dan belum dicocokkan lewat QR. */
+    static boolean unverified(Context c) { return on(c) && Prefs.of(c).contains(K_VIA); }
+
+    /** Pemilik melihat "terverifikasi" di HP: setelah ini kunci baru hanya bisa lewat QR. */
+    static void verified(Context c) { Prefs.of(c).edit().remove(K_VIA).apply(); }
+
     static byte[] newKey() {
         byte[] k = new byte[16];
         RANDOM.nextBytes(k);
         return k;
     }
 
-    /** Kunci untuk QR mobil yang sudah terhubung: yang sedang dipakai, atau kunci baru yang disimpan sampai HP memakainya. */
-    static byte[] offer(Context c) {
+    /**
+     * Isi QR untuk mobil yang sudah terhubung. Kunci hasil serah terima membawa sidik kunci publiknya, supaya HP bisa
+     * memastikan server tidak menukarnya. Selain itu kunci yang dipakai, atau kunci baru yang disimpan sampai HP memakainya.
+     */
+    static String offer(Context c) {
+        String via = Prefs.of(c).getString(K_VIA, null);
         byte[] k = key(c);
-        if (k == null) k = unb64(Prefs.of(c).getString(K_PENDING, null));
-        if (k == null) {
-            k = newKey();
-            Prefs.of(c).edit().putString(K_PENDING, b64(k)).apply();
+        if (k != null && via != null && !needsScan(c)) return "&k=" + b64(k) + "&p=" + fingerprint(via);
+        if (k == null || via != null) {
+            k = unb64(Prefs.of(c).getString(K_PENDING, null));
+            if (k == null) {
+                k = newKey();
+                Prefs.of(c).edit().putString(K_PENDING, b64(k)).apply();
+            }
         }
-        return k;
+        return "&k=" + b64(k);
     }
 
-    static void use(Context c, byte[] key) {
-        Prefs.of(c).edit().putString(K_KEY, b64(key)).remove(K_PENDING).remove(K_RESCAN).apply();
+    static void use(Context c, byte[] key) { use(c, key, null); }
+
+    private static void use(Context c, byte[] key, String via) {
+        SharedPreferences.Editor e = Prefs.of(c).edit().putString(K_KEY, b64(key)).remove(K_PENDING).remove(K_AUTO).remove(K_RESCAN);
+        if (via == null) e.remove(K_VIA); else e.putString(K_VIA, via);
+        e.apply();
     }
 
     static void forget(Context c) {
-        Prefs.of(c).edit().remove(K_KEY).remove(K_PENDING).remove(K_SEEN).remove(K_RESCAN).apply();
+        Prefs.of(c).edit().remove(K_KEY).remove(K_PENDING).remove(K_AUTO).remove(K_VIA).remove(K_SEEN).remove(K_RESCAN).apply();
+    }
+
+    /**
+     * Badan `PUT /v1/device/handover` bila server menawarkan serah terima dan kuncinya belum diserahkan; selain itu null.
+     * Mobil yang diaktifkan atau diverifikasi lewat QR tidak pernah ikut. Tiap kunci publik mendapat kunci mobil baru.
+     */
+    static JSONObject handover(Context c, JSONObject device) throws JSONException, GeneralSecurityException {
+        JSONObject h = device.optJSONObject("handover");
+        if (h == null || device.optJSONObject("enc") != null || on(c) && !(unverified(c) && needsScan(c))) return null;
+        String pub = h.getString("pub");
+        String[] auto = Prefs.of(c).getString(K_AUTO, "").split("\\|");
+        byte[] key = auto.length == 2 && auto[0].equals(pub) ? unb64(auto[1]) : null;
+        if (key != null && kid(key).equals(h.optString("kid"))) return null;
+        if (key == null) {
+            key = newKey();
+            Prefs.of(c).edit().putString(K_AUTO, pub + "|" + b64(key)).apply();
+        }
+        return new JSONObject().put("pub", pub).put("kid", kid(key)).put("box", box(key, pub, device.getString("id")));
     }
 
     /** `enc {kid, proof}` dari server benar-benar dibuat HP yang memegang kunci ini. */
@@ -81,15 +128,20 @@ final class CarCrypt {
     }
 
     /**
-     * Cocokkan jawaban `GET /v1/device` dengan kunci di sini: aktifkan kunci yang baru di-scan, atau tandai perlu di-scan
-     * lagi. Enkripsi tidak pernah dimatikan dari jawaban server.
+     * Cocokkan jawaban `GET /v1/device` dengan kunci di sini: aktifkan kunci yang baru di-scan atau diserahkan, atau tandai
+     * perlu di-scan lagi. Enkripsi tidak pernah dimatikan dari jawaban server.
      * @return true bila keadaannya berubah
      */
     static boolean check(Context c, JSONObject device) {
         JSONObject enc = device.optJSONObject("enc");
         byte[] now = key(c), next = unb64(Prefs.of(c).getString(K_PENDING, null));
-        if (now == null && proves(enc, next)) {
+        String[] auto = Prefs.of(c).getString(K_AUTO, "").split("\\|");
+        if (proves(enc, next)) {
             use(c, next);
+            return true;
+        }
+        if (auto.length == 2 && proves(enc, unb64(auto[1]))) {
+            use(c, unb64(auto[1]), auto[0]);
             return true;
         }
         // Server menganggap mobil ini terenkripsi dengan kunci lain, atau sudah melupakan kunci yang dipakai di sini.
@@ -176,6 +228,44 @@ final class CarCrypt {
     static String kid(byte[] key) { return b64(derive(key, "klikbeam/1/kid", 8)); }
 
     static String proof(byte[] key) { return b64(derive(key, "klikbeam/1/proof", 32)); }
+
+    /** Awalan SubjectPublicKeyInfo kunci P-256; 65 byte titiknya menyusul. */
+    private static final byte[] P256 = {0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, (byte) 0x86, 0x48, (byte) 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08,
+            0x2a, (byte) 0x86, 0x48, (byte) 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00};
+
+    /** Kunci mobil, dikunci untuk kunci publik HP: kunci publik sekali pakai ‖ nonce ‖ ciphertext ‖ tag. */
+    static String box(byte[] key, String pub, String car) throws GeneralSecurityException {
+        byte[] point = unb64(pub);
+        if (point == null || point.length != 65) throw new GeneralSecurityException("kunci publik tidak valid");
+        byte[] spki = Arrays.copyOf(P256, P256.length + 65);
+        System.arraycopy(point, 0, spki, P256.length, 65);
+        KeyPairGenerator g = KeyPairGenerator.getInstance("EC");
+        g.initialize(new ECGenParameterSpec("secp256r1"));
+        KeyPair once = g.generateKeyPair();
+        byte[] mine = once.getPublic().getEncoded(), eph = Arrays.copyOfRange(mine, mine.length - 65, mine.length);
+        if (mine.length != spki.length || eph[0] != 4) throw new GeneralSecurityException("format kunci publik tak terduga");
+        KeyAgreement a = KeyAgreement.getInstance("ECDH");
+        a.init(once.getPrivate());
+        a.doPhase(KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(spki)), true);
+        byte[] nonce = new byte[12];
+        RANDOM.nextBytes(nonce);
+        Cipher x = Cipher.getInstance("AES/GCM/NoPadding");
+        x.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(derive(a.generateSecret(), "klikbeam/1/handover|" + b64(eph) + "|" + pub, 32), "AES"),
+                new GCMParameterSpec(128, nonce));
+        x.updateAAD(("handover|" + car + "|" + kid(key)).getBytes(StandardCharsets.UTF_8));
+        byte[] ct = x.doFinal(key), all = Arrays.copyOf(eph, 65 + 12 + ct.length);
+        System.arraycopy(nonce, 0, all, 65, 12);
+        System.arraycopy(ct, 0, all, 77, ct.length);
+        return b64(all);
+    }
+
+    private static String fingerprint(String pub) {
+        try {
+            return b64(Arrays.copyOf(MessageDigest.getInstance("SHA-256").digest(unb64(pub)), 16));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e); // wajib ada di semua Android
+        }
+    }
 
     static String seal(byte[] key, String aad, String plain) throws GeneralSecurityException {
         byte[] nonce = new byte[12];
