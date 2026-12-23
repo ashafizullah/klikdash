@@ -1,6 +1,7 @@
 package com.ashafizullah.klikdash;
 
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -111,9 +112,26 @@ final class HomeApps {
     void saveSlot(int i, ComponentName cn, String label) {
         slotCn[i] = cn;
         slotLabel[i] = label;
-        SharedPreferences.Editor e = Prefs.of(h).edit().putString("s" + i, cn != null ? cn.flattenToString() : "");
+        storeSlot(Prefs.of(h), i, cn, label);
+    }
+
+    static void storeSlot(SharedPreferences p, int i, ComponentName cn, String label) {
+        SharedPreferences.Editor e = p.edit().putString("s" + i, cn != null ? cn.flattenToString() : "");
         if (label != null) e.putString("l" + i, label); else e.remove("l" + i);
         e.apply();
+    }
+
+    /** Nama aplikasi di slot {@code i} untuk Pengaturan, seperti di ubinnya; null bila kosong atau tidak terpasang. */
+    static String slotName(Context c, SharedPreferences p, int i) {
+        String s = p.getString("s" + i, null), label = s == null ? DEFAULTS[i][1] : p.getString("l" + i, null);
+        ComponentName cn = ComponentName.unflattenFromString(s == null ? DEFAULTS[i][0] : s);
+        if (cn == null || c.getPackageManager().getLaunchIntentForPackage(cn.getPackageName()) == null) return null;
+        if (label == null) {
+            String name = StartApp.label(c, cn);
+            return name != null ? name : cn.getPackageName();
+        }
+        for (int k = 0; k < SLOTS; k++) if (DEFAULT_TEXT[k] != 0 && DEFAULTS[k][1].equals(label)) return c.getString(DEFAULT_TEXT[k]);
+        return label;
     }
 
     void swapSlots(int a, int b) {

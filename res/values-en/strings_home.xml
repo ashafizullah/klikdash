@@ -29,6 +29,10 @@
 
     <string name="home_all_apps">ALL APPS</string>
     <string name="home_pick_for_slot">PICK FOR SLOT %1$02d</string>
+    <string name="home_slot_tag">SHORTCUT %1$02d</string>
+    <string name="home_slot_desc">Want to move it? Long-press the shortcut, drag it onto another one, then release.</string>
+    <string name="home_slot_change">Change app</string>
+    <string name="home_slot_clear">Clear</string>
     <plurals name="home_app_count">
         <item quantity="one">%1$d APP</item>
         <item quantity="other">%1$d APPS</item>

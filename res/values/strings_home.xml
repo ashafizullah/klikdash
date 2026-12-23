@@ -32,6 +32,10 @@
 
     <string name="home_all_apps">SEMUA APLIKASI</string>
     <string name="home_pick_for_slot">PILIH UNTUK SLOT %1$02d</string>
+    <string name="home_slot_tag">PINTASAN %1$02d</string>
+    <string name="home_slot_desc">Ingin memindahkannya? Tekan lama pintasan, geser ke pintasan lain, lalu lepas.</string>
+    <string name="home_slot_change">Ganti aplikasi</string>
+    <string name="home_slot_clear">Kosongkan</string>
     <plurals name="home_app_count">
         <item quantity="other">%1$d APLIKASI</item>
     </plurals>

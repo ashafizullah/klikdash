@@ -123,7 +123,11 @@
     <string name="settings_prayer_test">TEST</string>
 
     <string name="settings_tiles_reset_title">HOME SHORTCUTS</string>
-    <string name="settings_tiles_reset_desc">Long-press a shortcut on the home screen to change or move its app. Reset restores the KlikDash default layout.</string>
+    <string name="settings_tiles_reset_desc">Change the app of each shortcut here, or long-press the shortcut on the home screen (drag to move it). Reset restores the KlikDash default layout.</string>
+    <string name="settings_tiles_edit">CHANGE</string>
+    <string name="settings_tiles_pick">Tap the shortcut to change</string>
+    <string name="settings_tiles_pick_app">App for shortcut %1$02d</string>
+    <string name="settings_tiles_empty">(empty)</string>
     <string name="settings_tiles_reset">RESET</string>
     <string name="settings_tiles_reset_confirm">Restore all home shortcuts to the default layout?</string>
     <string name="settings_tiles_reset_button">Reset</string>

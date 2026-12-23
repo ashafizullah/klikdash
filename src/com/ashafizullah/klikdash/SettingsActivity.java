@@ -436,6 +436,7 @@ public class SettingsActivity extends Activity {
 
 
         homeRows.add(row(getString(R.string.settings_tiles_reset_title), getString(R.string.settings_tiles_reset_desc),
+                key(getString(R.string.settings_tiles_edit), false, this::editTiles),
                 key(getString(R.string.settings_tiles_reset), false, this::resetTiles)));
 
 
@@ -809,6 +810,36 @@ public class SettingsActivity extends Activity {
         form.addView(label(name), ll);
         form.addView(e, new LinearLayout.LayoutParams(MATCH, multi ? WRAP : px(52)));
         return e;
+    }
+
+    /** Daftar pintasan yang tampil di home; ketuk satu untuk mengganti atau mengosongkannya, lalu kembali ke daftar ini. */
+    void editTiles() {
+        String[] names = new String[HomeApps.tileCount(prefs) - 1]; // tanpa ubin Semua
+        for (int i = 0; i < names.length; i++) {
+            String n = HomeApps.slotName(this, prefs, i);
+            names[i] = String.format(java.util.Locale.ROOT, "%02d   %s", i + 1, n != null ? n : getString(R.string.settings_tiles_empty));
+        }
+        showDark(new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.settings_tiles_pick))
+                .setItems(names, (d, w) -> editTile(w))
+                .setNegativeButton(getString(R.string.common_close), null));
+    }
+
+    void editTile(int slot) {
+        java.util.List<String[]> apps = StartApp.choices(this);
+        String[] names = new String[apps.size()];
+        for (int i = 0; i < names.length; i++) names[i] = apps.get(i)[1];
+        showDark(new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.settings_tiles_pick_app, slot + 1))
+                .setItems(names, (d, w) -> {
+                    HomeApps.storeSlot(prefs, slot, android.content.ComponentName.unflattenFromString(apps.get(w)[0]), null);
+                    editTiles();
+                })
+                .setNeutralButton(getString(R.string.home_slot_clear), (d, w) -> {
+                    HomeApps.storeSlot(prefs, slot, null, null);
+                    editTiles();
+                })
+                .setNegativeButton(getString(R.string.common_cancel), (d, w) -> editTiles()));
     }
 
     void resetTiles() {

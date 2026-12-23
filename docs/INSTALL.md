@@ -154,7 +154,8 @@ working.**
 ## Everyday use
 
 - **Open an app:** tap its tile.
-- **Change a tile's app:** long-press the tile, release in place, then pick an app.
+- **Change a tile's app:** long-press the tile, release in place, then tap **CHANGE APP** (or **CLEAR**). You can also
+  do it from **Settings › Launcher › HOME › HOME SHORTCUTS › CHANGE**.
 - **Swap two tiles:** long-press a tile, drag it onto another one, and release.
 - **All apps:** tap the **SEMUA** tile. Tap **CARI APLIKASI** ("search apps") and type part of a name to filter;
   when one app is left, the keyboard's search key opens it. Long-press an app there to open its info (for example to
@@ -220,7 +221,7 @@ Optional. TANYA AI understands short commands in Indonesian, such as *"putar sur
    searches). To have every profile search through TinyFish (free), create an API key at
    [agent.tinyfish.ai](https://agent.tinyfish.ai), then under **PENCARIAN WEB** tap **KEY TINYFISH**, paste it, and
    make sure **AKTIF** is selected.
-5. Put TANYA AI on the home screen: long-press a home shortcut, release it in place and pick **Tanya AI**.
+5. Put TANYA AI on the home screen: long-press a home shortcut, release it in place, tap **CHANGE APP** and pick **Tanya AI**.
 
 ![TANYA AI answering a command](img/tanya.png)
 

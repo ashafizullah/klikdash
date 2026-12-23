@@ -124,7 +124,11 @@
     <string name="settings_prayer_test">COBA</string>
 
     <string name="settings_tiles_reset_title">PINTASAN HOME</string>
-    <string name="settings_tiles_reset_desc">Tekan lama pintasan di home untuk mengganti atau memindahkan aplikasinya. Atur ulang mengembalikan susunan bawaan KlikDash.</string>
+    <string name="settings_tiles_reset_desc">Ganti aplikasi di tiap pintasan dari sini, atau tekan lama pintasannya di home (geser untuk memindahkan). Atur ulang mengembalikan susunan bawaan KlikDash.</string>
+    <string name="settings_tiles_edit">GANTI</string>
+    <string name="settings_tiles_pick">Ketuk pintasan yang ingin diganti</string>
+    <string name="settings_tiles_pick_app">Aplikasi untuk pintasan %1$02d</string>
+    <string name="settings_tiles_empty">(kosong)</string>
     <string name="settings_tiles_reset">ATUR ULANG</string>
     <string name="settings_tiles_reset_confirm">Kembalikan semua pintasan home ke susunan bawaan?</string>
     <string name="settings_tiles_reset_button">Atur ulang</string>

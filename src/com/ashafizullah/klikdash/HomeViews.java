@@ -83,10 +83,13 @@ final class HomeViews {
                 else h.drawer.open(idx);
             });
             if (idx < SLOTS) {
-                // Tekan lama: geser ke ubin lain = tukar posisi; lepas di tempat = pilih aplikasi.
+                // Tekan lama: geser ke ubin lain = tukar posisi; lepas di tempat = menu ganti/kosongkan.
                 setOnLongClickListener(v -> {
                     v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                    v.startDragAndDrop(null, new View.DragShadowBuilder(v), idx, 0);
+                    if (!v.startDragAndDrop(null, new View.DragShadowBuilder(v), idx, 0)) { // seret ditolak sistem
+                        h.drawer.slotMenu(idx);
+                        return true;
+                    }
                     dragging = true;
                     invalidate();
                     return true;
@@ -105,7 +108,7 @@ final class HomeViews {
                             break;
                         case DragEvent.ACTION_DROP:
                             target = false;
-                            if (idx == from) h.drawer.open(idx); else apps.swapSlots(from, idx);
+                            if (idx == from) h.drawer.slotMenu(idx); else apps.swapSlots(from, idx);
                             break;
                         case DragEvent.ACTION_DRAG_ENDED:
                             target = false;

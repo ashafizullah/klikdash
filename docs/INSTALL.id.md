@@ -150,7 +150,8 @@ tidak berfungsi.**
 ## Pemakaian sehari-hari
 
 - **Buka aplikasi:** ketuk pintasannya.
-- **Ganti aplikasi di pintasan:** tekan lama pintasan, lepas di tempat, lalu pilih aplikasinya.
+- **Ganti aplikasi di pintasan:** tekan lama pintasan, lepas di tempat, lalu ketuk **GANTI APLIKASI** (atau
+  **KOSONGKAN**). Bisa juga dari **Pengaturan › Launcher › HOME › PINTASAN HOME › GANTI**.
 - **Tukar posisi pintasan:** tekan lama pintasan, geser ke pintasan lain, lalu lepas.
 - **Semua aplikasi:** ketuk pintasan **SEMUA**. Ketuk **CARI APLIKASI** lalu ketik sebagian namanya untuk
   menyaring; bila tinggal satu, tombol cari di keyboard langsung membukanya. Tekan lama sebuah aplikasi di sana untuk
@@ -212,7 +213,7 @@ Waze"*, *"buka Zlink"*, atau *"stop murottalnya"*, dan menjawab dengan suara.
    langsung bisa mencari lewat pencarian Anthropic, ditagih ke akun Claude ($10 per 1.000 pencarian). Supaya semua
    profil mencari lewat TinyFish (gratis), buat API key di [agent.tinyfish.ai](https://agent.tinyfish.ai), lalu di
    **PENCARIAN WEB** ketuk **KEY TINYFISH**, tempel, dan pastikan **AKTIF** terpilih.
-5. Taruh TANYA AI di home: tekan lama salah satu pintasan, lepas di tempat, lalu pilih **Tanya AI**.
+5. Taruh TANYA AI di home: tekan lama salah satu pintasan, lepas di tempat, ketuk **GANTI APLIKASI**, lalu pilih **Tanya AI**.
 
 ![TANYA AI menjawab perintah](img/tanya.png)
 

@@ -203,6 +203,23 @@ final class HomeDrawer {
                 .show();
     }
 
+    /** Pintasan home ditekan lama lalu dilepas di tempat: ganti aplikasinya atau kosongkan. Pintasan kosong langsung memilih. */
+    void slotMenu(int slot) {
+        HomeApps.App a = h.apps.appFor(slot);
+        if (a == null) { open(slot); return; }
+        java.util.Locale l = Lang.locale();
+        String label = h.apps.slotLabel[slot];
+        new Sheet(h, AMBER, h.getString(R.string.home_slot_tag, slot + 1), label != null ? h.apps.labelText(label) : a.label, HelpVideo.NONE)
+                .text(h.getString(R.string.home_slot_desc), 0)
+                .key(h.getString(R.string.common_cancel).toUpperCase(l), false, null)
+                .key(h.getString(R.string.home_slot_clear).toUpperCase(l), false, () -> {
+                    h.apps.saveSlot(slot, null, null);
+                    h.tiles[slot].invalidate();
+                })
+                .key(h.getString(R.string.home_slot_change).toUpperCase(l), true, () -> open(slot))
+                .show();
+    }
+
     void hideKeyboard() {
         android.view.inputmethod.InputMethodManager imm = h.getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (imm != null) imm.hideSoftInputFromWindow(search.getWindowToken(), 0);
