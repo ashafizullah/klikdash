@@ -143,7 +143,8 @@ public class MediaListener extends NotificationListenerService {
         }
 
         @Override public String title(Context c) {
-            MediaMetadata m = current.getMetadata();
+            MediaMetadata m = current.getMetadata(); // ditanyakan ke pemutar: bisa sudah kosong sejak active()
+            if (m == null) return appName(c, current.getPackageName());
             String t = m.getString(MediaMetadata.METADATA_KEY_TITLE), ar = m.getString(MediaMetadata.METADATA_KEY_ARTIST);
             if (t == null || t.isEmpty()) t = appName(c, current.getPackageName());
             return ar == null || ar.isEmpty() ? t : t + "  ·  " + ar;
