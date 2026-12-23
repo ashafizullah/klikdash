@@ -59,9 +59,12 @@ stock launcher renders a 3D animation nonstop (~40% CPU).
   code (**⚙ › KLIKBEAM**). Full screen, or a floating window over Maps that you move with a finger and resize with two.
   Turn on **BUKA OTOMATIS / OPEN AUTOMATICALLY** (off by default) and the receiver opens by itself when the phone
   starts mirroring; closing it stops mirroring on the phone.
-  Mirroring is **free**, and the receiver is part of KlikDash (MIT). KlikBeam has an optional **Pro** subscription
-  only for account features that run on its server (1-year trip history, up to 5 cars, statistics and export,
-  maintenance reminders); nothing in KlikDash is locked behind it.
+  Mirroring is **free**, needs no account, and the receiver is part of KlikDash (MIT). With the latest KlikBeam,
+  mirroring is encrypted between the phone and the headunit.
+- **KlikBeam account (optional):** link the headunit under **⚙ › AKUN / ACCOUNT** to see the last parking spot and 7
+  days of trip history on your phone, free. The **Pro** subscription adds 1-year history, up to 5 cars, statistics and
+  export, maintenance reminders, a fuel log and the anti-theft guard. Apart from these account features, everything in
+  KlikDash is free. What is sent: see [Notes](#notes).
 - **Quick panel:** tap **☰** at the top left of the home screen, or swipe in from the left edge: media volume,
   screen brightness, split screen, screensaver now, and **⚙ SETTINGS**.
 - **Split screen:** two apps side by side, for example YouTube and Maps (**☰ › SPLIT SCREEN**). Drag the handle in
@@ -143,6 +146,14 @@ The old NWD launcher is **not removed**. Its process stays because it also handl
 - **Crash reports.** When KlikDash closes because of an error, it sends the error message, stack trace, version and
   headunit model to the developer the next time it is online (no location or personal data; linked to a KlikBeam
   account only if the headunit is linked). Kept 30 days. Turn it off under **SETTINGS › UPDATES › CRASH REPORTS**.
+- **Location privacy.** Without a KlikBeam account, routes and parking spots are not sent to the KlikBeam server. When
+  the headunit is linked to an account, this is sent to the KlikBeam server to show on your phone: the route, distance,
+  time and speed of each trip, the last parking spot, and when and where the car is started; for the anti-theft guard
+  also the names of connected hotspots and Bluetooth devices. With **⚙ › ACCOUNT › LOCATION ENCRYPTION** on, locations
+  and the guard's contents are locked on the headunit and can only be opened on phones on your account; times,
+  distances and speeds are not encrypted. To show the city name with the prayer times, the coordinates go to the
+  headunit's built-in Android geocoder service, if it has one. See the
+  [KlikBeam privacy policy](https://klikbeam.ashafizullah.com/privacy).
 - **Voice assistant privacy and cost.** What you say is transcribed by the recognizer chosen under
   **PENGENALAN SUARA / SPEECH RECOGNITION**: Android (the Google app, processed by Google) or ElevenLabs Scribe.
   The text, with the list of installed app names, the current time and, when a command needs it, the location,

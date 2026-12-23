@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Launcher ringan, gratis, dan open source untuk headunit Android mobil (Android 7 atau lebih baru): home bergaya panel instrumen pengganti animasi 3D bawaan, jadwal sholat dari GPS dengan hitung mundur, suhu CPU, pintasan yang bisa disusun, Al-Qur'an offline dengan murattal Mishary Alafasy, dan asisten suara opsional untuk perintah mobil. Tanpa akun. Dikembangkan dan diuji di NWD K2401.
+  Launcher ringan, gratis, dan open source untuk headunit Android mobil (Android 7 atau lebih baru): home bergaya panel instrumen pengganti animasi 3D bawaan, jadwal sholat dari GPS dengan hitung mundur, suhu CPU, pintasan yang bisa disusun, Al-Qur'an offline dengan murattal Mishary Alafasy, dan asisten suara opsional untuk perintah mobil. Tidak wajib punya akun. Dikembangkan dan diuji di NWD K2401.
 </p>
 
 <p align="center">
@@ -59,9 +59,12 @@ merender animasi 3D (~40% CPU).
   (**⚙ › KLIKBEAM**). Layar penuh, atau jendela melayang di atas Maps yang bisa digeser dan diubah ukurannya dengan dua
   jari. Nyalakan **BUKA OTOMATIS** (bawaan mati) supaya penerima terbuka sendiri saat HP mulai
   mirror; menutupnya menghentikan mirror di HP.
-  Mirror **gratis**, dan penerimanya bagian dari KlikDash (MIT). KlikBeam punya langganan **Pro** opsional
-  hanya untuk fitur akun yang berjalan di servernya (riwayat perjalanan 1 tahun, sampai 5 mobil, statistik dan
-  ekspor, pengingat servis); tidak ada fitur KlikDash yang dikunci.
+  Mirror **gratis**, tanpa akun, dan penerimanya bagian dari KlikDash (MIT). Dengan KlikBeam versi terbaru, mirror
+  terenkripsi antara HP dan headunit.
+- **Akun KlikBeam (opsional):** hubungkan headunit di **⚙ › AKUN** untuk melihat lokasi parkir terakhir dan riwayat
+  perjalanan 7 hari di HP, gratis. Langganan **Pro** menambah riwayat 1 tahun, sampai 5 mobil, statistik dan ekspor,
+  pengingat servis, catatan BBM, dan anti maling. Selain fitur akun ini, semua fitur KlikDash gratis. Data yang
+  dikirim: lihat [Catatan](#catatan).
 - **Panel cepat:** ketuk **☰** di kiri atas home, atau geser dari tepi kiri layar: volume media, kecerahan layar,
   layar terbagi, screensaver sekarang, dan **⚙ PENGATURAN**.
 - **Layar terbagi:** dua aplikasi berdampingan, misalnya YouTube dan Maps (**☰ › LAYAR TERBAGI**). Geser pegangan
@@ -144,6 +147,13 @@ Launcher NWD lama **tidak dihapus**. Prosesnya tetap ada karena juga menangani i
 - **Laporan crash.** Bila KlikDash tertutup karena error, pesan error, jejak kode, versi, dan model headunit dikirim
   ke pengembang saat online berikutnya (tanpa lokasi atau data pribadi; dikaitkan ke akun KlikBeam hanya bila
   headunit terhubung). Disimpan 30 hari. Matikan lewat **PENGATURAN › PEMBARUAN › LAPORAN CRASH**.
+- **Privasi lokasi.** Tanpa akun KlikBeam, rute dan lokasi parkir tidak dikirim ke server KlikBeam. Bila headunit
+  terhubung ke akun, yang dikirim ke server KlikBeam untuk ditampilkan di HP Anda: rute, jarak, waktu, dan kecepatan
+  perjalanan, lokasi parkir terakhir, serta waktu dan lokasi saat mobil dinyalakan; untuk anti maling juga nama
+  hotspot dan perangkat Bluetooth yang tersambung. Bila **⚙ › AKUN › ENKRIPSI LOKASI** aktif, lokasi dan isi anti
+  maling dikunci di headunit dan hanya bisa dibuka di HP pada akun Anda; jam, jarak, dan kecepatan tidak ikut
+  dienkripsi. Untuk nama kota di jadwal sholat, koordinat dikirim ke layanan geocoder bawaan Android headunit bila
+  ada. Lihat [kebijakan privasi KlikBeam](https://klikbeam.ashafizullah.com/privacy).
 - **Privasi dan biaya asisten suara.** Ucapan Anda ditranskripsi oleh pengenal yang dipilih di **Pengenalan
   suara**: Android (aplikasi Google, diproses Google) atau ElevenLabs Scribe. Teksnya, beserta
   daftar nama aplikasi terpasang, jam sekarang, dan lokasi bila perintahnya butuh, dikirim ke penyedia AI profil
