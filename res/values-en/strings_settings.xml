@@ -74,6 +74,10 @@
 
     <string name="settings_tiles_title">NUMBER OF SHORTCUTS</string>
     <string name="settings_tiles_desc">Shortcuts on the home screen, including ALL. Fewer shortcuts make the clock, prayer times, shortcuts, icons and labels bigger. Hidden shortcuts are kept and come back when you raise the number.</string>
+    <string name="settings_wheel_title">STEERING WHEEL</string>
+    <string name="settings_wheel_desc">The home shortcuts (or the app shown in their place) sit on the driver\'s side: on the right for right-hand drive, on the left for left-hand drive, with the clock panel on the other side. The portrait layout does not change.</string>
+    <string name="settings_wheel_left">LEFT</string>
+    <string name="settings_wheel_right">RIGHT</string>
 
     <string name="settings_saver_title">SCREENSAVER</string>
     <string name="settings_saver_desc">The clock and date, shown when the home screen has not been touched for 30 seconds or the chosen minutes. Only on the home screen: it never covers other apps such as Maps or CarPlay. Tap the screen to go back.</string>

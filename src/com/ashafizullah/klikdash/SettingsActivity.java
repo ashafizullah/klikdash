@@ -301,6 +301,10 @@ public class SettingsActivity extends Activity {
             counts[i].minWidth = px(56);
         }
         look.add(row(getString(R.string.settings_tiles_title), getString(R.string.settings_tiles_desc), counts));
+        boolean wheelLeft = prefs.getBoolean(HomeActivity.WHEEL_LEFT, false);
+        look.add(row(getString(R.string.settings_wheel_title), getString(R.string.settings_wheel_desc),
+                key(getString(R.string.settings_wheel_left), wheelLeft, () -> setWheelLeft(true)),
+                key(getString(R.string.settings_wheel_right), !wheelLeft, () -> setWheelLeft(false))));
         if (AppPane.supported()) {
             android.content.ComponentName on = AppPane.get(this, prefs);
             String name = on != null ? StartApp.label(this, on) : null;
@@ -825,6 +829,11 @@ public class SettingsActivity extends Activity {
         form.addView(label(name), ll);
         form.addView(e, new LinearLayout.LayoutParams(MATCH, multi ? WRAP : px(52)));
         return e;
+    }
+
+    void setWheelLeft(boolean on) {
+        prefs.edit().putBoolean(HomeActivity.WHEEL_LEFT, on).apply();
+        rebuildKeepScroll(); // home dibangun ulang saat tampil lagi
     }
 
     /** TAMPILAN HOME › APLIKASI LAIN: pilih satu aplikasi dari Semua Aplikasi. */

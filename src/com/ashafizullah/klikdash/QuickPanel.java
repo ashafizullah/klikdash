@@ -28,7 +28,8 @@ import static com.ashafizullah.klikdash.HomeActivity.WRAP;
 
 /**
  * Panel cepat di tepi kiri home: dibuka dari menu ☰ di kiri atas panel jam ({@link Icon}) atau digeser
- * dari tepi kiri (seperti launcher bawaan sebagian headunit, mis. Audioteq). Di atasnya PENGATURAN KlikDash, lalu
+ * dari tepi kiri (seperti launcher bawaan sebagian headunit, mis. Audioteq);
+ * setir kiri: keduanya di tepi kanan, mengikuti panel jam ({@link HomeActivity#swapped}). Di atasnya PENGATURAN KlikDash, lalu
  * bagian-bagian yang bisa ditambah ({@link #section}): volume media, kecerahan layar, screensaver sekarang. Hanya di home KlikDash, tidak di atas aplikasi lain. Tanpa animasi, seperti
  * home; menutup saat diketuk di luar panel, Kembali, atau setelah {@link #IDLE_MS} tanpa sentuhan.
  *
@@ -37,7 +38,7 @@ import static com.ashafizullah.klikdash.HomeActivity.WRAP;
  */
 final class QuickPanel extends FrameLayout {
     static final long IDLE_MS = 8000;
-    /** Lebar area tepi kiri yang memulai geser, dan jarak geser yang membuka panel (dp). */
+    /** Lebar area tepi layar yang memulai geser, dan jarak geser yang membuka panel (dp). */
     static final int EDGE_DP = 20, SWIPE_DP = 36;
 
     final HomeActivity h;
@@ -83,11 +84,12 @@ final class QuickPanel extends FrameLayout {
         int pad = h.px(24);
         panel.setPadding(pad, pad, pad, pad);
         scroll.addView(panel, new LayoutParams(MATCH, WRAP));
-        addView(scroll, new LayoutParams(Math.min(h.px(420), Math.round(h.wDp * h.dp * .5f)), MATCH, Gravity.START));
-        View edge = new View(h); // garis aksen di tepi kanan panel
+        int side = h.swapped ? Gravity.END : Gravity.START;
+        addView(scroll, new LayoutParams(width(), MATCH, side));
+        View edge = new View(h); // garis aksen di tepi dalam panel
         edge.setBackgroundColor(LINE);
-        LayoutParams el = new LayoutParams(h.px(1), MATCH, Gravity.START);
-        el.leftMargin = Math.min(h.px(420), Math.round(h.wDp * h.dp * .5f));
+        LayoutParams el = new LayoutParams(h.px(1), MATCH, side);
+        if (h.swapped) el.rightMargin = width(); else el.leftMargin = width();
         addView(edge, el);
 
         LinearLayout head = new LinearLayout(h);
@@ -174,8 +176,12 @@ final class QuickPanel extends FrameLayout {
 
     boolean isOpen() { return getVisibility() == VISIBLE; }
 
+    private int width() { return Math.min(h.px(420), Math.round(h.wDp * h.dp * .5f)); }
+
     void open() {
         if (isOpen()) return;
+        // Jendela aplikasi di home (AppPane) akan menutupi panel ini: home ke depan dulu.
+        if (h.pane != null && (h.portrait || width() > h.px(h.paneLeft))) h.pane.raise();
         refresh();
         setVisibility(VISIBLE);
         h.registerReceiver(volumeRx, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));

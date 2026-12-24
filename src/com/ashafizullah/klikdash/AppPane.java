@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * Aplikasi pilihan pengguna di home (Maps, Waze, YouTube, ...), menggantikan kotak pintasan (Pengaturan › TAMPILAN HOME).
  * Home tetap home biasa di belakang; aplikasinya dibuka sebagai jendela freeform tepat di atas tempat kotak pintasan,
- * lewat {@code am} di ADB lokal seperti {@link SplitScreen}. Panel jam di kiri tetap bisa disentuh tanpa menutupnya.
+ * lewat {@code am} di ADB lokal seperti {@link SplitScreen}. Panel jam di sampingnya tetap bisa disentuh tanpa menutupnya.
  *
  * Tombol Home menaruh home di atas semua jendela, jadi aplikasinya dibawa ke depan lagi tiap kali home paling depan dan
  * tidak ada yang tampil di atasnya (laci, dialog, sambutan). Sebaliknya home dibawa ke depan ({@link #raise}) saat laci

@@ -74,7 +74,11 @@
     <string name="settings_theme_night_desc">Dipakai dari matahari terbenam (%1$s) sampai terbit lagi (%2$s).</string>
 
     <string name="settings_tiles_title">JUMLAH PINTASAN</string>
-    <string name="settings_tiles_desc">Pintasan di home, termasuk SEMUA. Makin sedikit, makin besar jam dan jadwal sholat di kiri, juga pintasan, ikon, dan tulisannya. Pintasan yang tidak tampil tetap tersimpan dan muncul lagi bila jumlahnya ditambah.</string>
+    <string name="settings_tiles_desc">Pintasan di home, termasuk SEMUA. Makin sedikit, makin besar jam dan jadwal sholat, juga pintasan, ikon, dan tulisannya. Pintasan yang tidak tampil tetap tersimpan dan muncul lagi bila jumlahnya ditambah.</string>
+    <string name="settings_wheel_title">POSISI SETIR</string>
+    <string name="settings_wheel_desc">Pintasan di home (atau aplikasi yang tampil di situ) berada di sisi pengemudi: setir kanan di kanan, setir kiri di kiri, dan panel jam di sisi lainnya. Di layar tegak susunannya tidak berubah.</string>
+    <string name="settings_wheel_left">KIRI</string>
+    <string name="settings_wheel_right">KANAN</string>
 
     <string name="settings_saver_title">SCREENSAVER</string>
     <string name="settings_saver_desc">Jam dan tanggal, muncul bila home tidak disentuh 30 detik atau sekian menit. Hanya di home: tidak menutupi aplikasi lain seperti Maps atau CarPlay. Ketuk layar untuk kembali.</string>

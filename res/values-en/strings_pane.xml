@@ -8,7 +8,7 @@
     <string name="pane_no_adb">ADB IS OFF</string>
     <string name="pane_paused">CLOSED SEVERAL TIMES · TAP TO OPEN</string>
     <string name="pane_split">SPLIT SCREEN IS STILL ACTIVE</string>
-    <string name="settings_pane_desc">What the right side of the home screen shows: the shortcut tiles, or another app right there, such as Maps, Waze or YouTube. The clock, prayer times and first three shortcuts stay on the left. Needs ADB (while it is off, the shortcut tiles are shown), and is heavier on headunits with little RAM.</string>
+    <string name="settings_pane_desc">What the home screen shows next to the clock panel: the shortcut tiles, or another app right there, such as Maps, Waze or YouTube. The clock, prayer times and first three shortcuts stay in the clock panel. Needs ADB (while it is off, the shortcut tiles are shown), and is heavier on headunits with little RAM.</string>
     <string name="settings_pane_other">OTHER APP</string>
     <string name="settings_pane_other_on">OTHER APP · %s</string>
     <string name="settings_pane_pick">App shown on the home screen</string>

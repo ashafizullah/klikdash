@@ -202,7 +202,12 @@ public class HomeActivity extends Activity {
         notch = new MediaNotch(this, fBold, fMonoBold);
         FrameLayout.LayoutParams np = MediaNotch.params(dp);
         // Aplikasi di home menutupi tengah layar: notch ke tengah panel jam.
-        if (pane != null && !portrait) np.rightMargin = Math.round((wDp - paneLeft) / 2 * dp);
+        if (pane != null && !portrait) {
+            int shift = Math.round((wDp - paneLeft) / 2 * dp);
+            if (swapped) np.leftMargin = shift; else np.rightMargin = shift;
+        } else if (swapped) {
+            np.rightMargin = Math.round(paneLeft / 2 * dp); // ke tengah kotak pintasan: tidak menutupi menu ☰
+        }
         root.addView(notch, np); // di bawah laci aplikasi, yang menutupinya saat dibuka
         quick = new QuickPanel(this);
         root.addView(drawerView, MATCH, MATCH);
@@ -330,6 +335,7 @@ public class HomeActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT < 29) SplitScreen.home(true); // Android 10+: onTopResumedActivityChanged
         if (safe || Theme.stale(this, themeBuilt)) return;
         reloadPrefs();
+        if (prefs.getBoolean(WHEEL_LEFT, false) != wheelLeft) { recreate(); return; } // posisi setir diganti di Pengaturan
         if (HomeApps.tileCount(prefs) != shown + 1) { recreate(); return; } // jumlah ubin diganti di Pengaturan
         if (!java.util.Objects.equals(AppPane.now(this, prefs), pane != null ? pane.cn : null)) { recreate(); return; }
         refreshLock(); // PIN bisa diatur atau dihapus di Pengaturan
@@ -495,18 +501,20 @@ public class HomeActivity extends Activity {
 
     /**
      * Geser dari tepi kiri (QuickPanel.EDGE_DP) ke kanan membuka panel cepat, seperti launcher bawaan sebagian headunit.
+     * Setir kiri ({@link #swapped}): dari tepi kanan ke kiri; tepi kiri milik jendela aplikasi di home (ubah ukuran).
      * Sentuhan yang sudah diteruskan ke ubin di bawahnya dibatalkan. true: kejadian ini milik gestur.
      */
     boolean edgeSwipe(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                edgeTracking = quick != null && !quick.isOpen() && !drawer.isOpen() && e.getX() < px(QuickPanel.EDGE_DP);
+                edgeTracking = quick != null && !quick.isOpen() && !drawer.isOpen()
+                        && (swapped ? home.getRight() - e.getX() : e.getX()) < px(QuickPanel.EDGE_DP);
                 edgeX = e.getX();
                 edgeY = e.getY();
                 return false;
             case MotionEvent.ACTION_MOVE:
                 if (!edgeTracking) return false;
-                float dx = e.getX() - edgeX, dy = Math.abs(e.getY() - edgeY);
+                float dx = swapped ? edgeX - e.getX() : e.getX() - edgeX, dy = Math.abs(e.getY() - edgeY);
                 if (dx > px(QuickPanel.SWIPE_DP) && dx > dy) {
                     edgeTracking = false;
                     MotionEvent cancel = MotionEvent.obtain(e);
@@ -579,9 +587,9 @@ public class HomeActivity extends Activity {
     /** Di antara onResume dan onPause. */
     boolean resumed;
 
-    /** Panel cepat tepi kiri (volume, kecerahan, ...). */
+    /** Panel cepat di tepi sisi panel jam (volume, kecerahan, ...). */
     QuickPanel quick;
-    /** Sentuhan dimulai di tepi kiri home: digeser ke kanan membuka panel cepat. */
+    /** Sentuhan dimulai di tepi layar sisi panel jam: digeser ke dalam membuka panel cepat. */
     boolean edgeTracking;
     float edgeX, edgeY;
 
@@ -865,12 +873,20 @@ public class HomeActivity extends Activity {
     /** Jarak terkecil jam–kecepatan (dp): garis pemisah 1dp dengan 12dp di tiap sisinya; ikut dihitung saat jam diukur. */
     static final int SPEED_GAP = 25;
 
-    /** Lebar bagian kiri (panel jam) beserta tepinya, dp. */
+    /** Lebar bagian panel jam beserta tepinya, dp. */
     float paneLeft;
+
+    /** Pengaturan › POSISI SETIR: setir kiri. Bawaannya kanan (Indonesia). */
+    static final String WHEEL_LEFT = "wheelLeft";
+    boolean wheelLeft;
+    /** Setir kiri di layar mendatar: pintasan (atau aplikasi di home) di kiri, dekat pengemudi, dan panel jam di kanan. */
+    boolean swapped;
 
     View buildHome() {
         int n = HomeApps.tileCount(prefs);
         shown = n - 1;
+        wheelLeft = prefs.getBoolean(WHEEL_LEFT, false);
+        swapped = wheelLeft && !portrait;
         android.content.ComponentName paneCn = AppPane.now(this, prefs);
         pane = paneCn != null ? new AppPane(this, paneCn) : null;
         if (pane != null) n = 12; // panel jam sempit: sisanya untuk aplikasi itu
@@ -919,7 +935,7 @@ public class HomeActivity extends Activity {
             clockFit = (availH - fixed - 8) / clockLine;
         }
 
-        // Landscape: panel jam di kiri, 34% lebar; dengan ubin lebih sedikit selebar yang dibutuhkan jam (sampai 55%).
+        // Landscape: panel jam di kiri (setir kiri: di kanan, lihat swapped), 34% lebar; dengan ubin lebih sedikit selebar yang dibutuhkan jam (sampai 55%).
         // Portrait: panel jam di atas, ubin di bawah.
         float leftDp = portrait ? wDp - 48 : big == 0 ? Math.max(260, Math.min(480, wDp * 0.34f))
                 : Math.max(260, Math.min(wDp * 0.55f,
@@ -955,7 +971,7 @@ public class HomeActivity extends Activity {
         // Model dari sistem (mis. "K2401/K2401P/k2401M" → K2401), bukan ditulis mati.
         String model = android.os.Build.MODEL.split("[/ ]")[0].toUpperCase(Locale.US);
         // Menu ☰ di kiri: panel cepat (volume, kecerahan, Pengaturan KlikDash), yang juga keluar dari kiri dan bisa
-        // digeser dari tepi kiri. Garisnya rata dengan tepi kiri jam; kotak sentuh 48dp walau ikonnya kecil.
+        // digeser dari tepi kiri (setir kiri: keduanya dari kanan). Garisnya rata dengan tepi kiri jam; kotak sentuh 48dp walau ikonnya kecil.
         gear = new QuickPanel.Icon(this);
         gear.setContentDescription(getString(R.string.quick_title));
         gear.setOnClickListener(v -> quick.open());
@@ -1103,6 +1119,7 @@ public class HomeActivity extends Activity {
 
         if (pane != null) {
             row.addView(pane.view, portrait ? new LinearLayout.LayoutParams(MATCH, 0, 1f) : new LinearLayout.LayoutParams(0, MATCH, 1f));
+            if (swapped) swap(row, left);
             return row;
         }
 
@@ -1127,7 +1144,17 @@ public class HomeActivity extends Activity {
             g.addView(line, rl);
         }
         row.addView(g, portrait ? new LinearLayout.LayoutParams(MATCH, 0, 1f) : new LinearLayout.LayoutParams(0, MATCH, 1f));
+        if (swapped) swap(row, left);
         return row;
+    }
+
+    /** Panel jam, garis, pintasan → pintasan, garis, panel jam. */
+    private static void swap(LinearLayout row, View clockPanel) {
+        View div = row.getChildAt(1);
+        row.removeView(div);
+        row.addView(div);
+        row.removeView(clockPanel);
+        row.addView(clockPanel);
     }
 
     // ---------------------------------------------------------------- helpers
