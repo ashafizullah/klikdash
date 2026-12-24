@@ -5,12 +5,14 @@
     <string name="settings_pane_off">SHORTCUTS</string>
     <string name="settings_pane_done">Press the Home button to see it.</string>
     <string name="pane_opening">OPENING…</string>
-    <string name="pane_no_adb">ADB IS OFF · TAP TO TRY AGAIN</string>
-    <string name="pane_reboot">RESTART THE HEADUNIT · TAP TO TRY AGAIN</string>
+    <string name="pane_no_adb">ADB IS OFF</string>
     <string name="pane_paused">CLOSED SEVERAL TIMES · TAP TO OPEN</string>
     <string name="pane_split">SPLIT SCREEN IS STILL ACTIVE</string>
-    <string name="settings_pane_desc">What the right side of the home screen shows: the shortcut tiles, or another app right there, such as Maps, Waze or YouTube. The clock, prayer times and first three shortcuts stay on the left. Needs ADB, and is heavier on headunits with little RAM.</string>
+    <string name="settings_pane_desc">What the right side of the home screen shows: the shortcut tiles, or another app right there, such as Maps, Waze or YouTube. The clock, prayer times and first three shortcuts stay on the left. Needs ADB (while it is off, the shortcut tiles are shown), and is heavier on headunits with little RAM.</string>
     <string name="settings_pane_other">OTHER APP</string>
     <string name="settings_pane_other_on">OTHER APP · %s</string>
     <string name="settings_pane_pick">App shown on the home screen</string>
+    <string name="pane_lost">ADB is off, so the home screen shows the shortcut tiles for now. %s comes back by itself once ADB is on.</string>
+    <string name="settings_pane_wait_adb">ADB is not on yet, so the home screen shows the shortcut tiles for now. %s appears by itself once ADB is on. Pick the app again to see how to turn it on.</string>
+    <string name="settings_pane_wait_reboot">The home screen shows the shortcut tiles for now: the firmware does not allow app windows yet. Restart the headunit and %s is tried again by itself.</string>
 </resources>

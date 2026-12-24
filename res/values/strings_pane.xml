@@ -5,12 +5,14 @@
     <string name="settings_pane_off">PINTASAN</string>
     <string name="settings_pane_done">Tekan tombol Home untuk melihatnya.</string>
     <string name="pane_opening">MEMBUKA…</string>
-    <string name="pane_no_adb">ADB BELUM AKTIF · KETUK UNTUK MENCOBA</string>
-    <string name="pane_reboot">NYALAKAN ULANG HEADUNIT · KETUK UNTUK MENCOBA</string>
+    <string name="pane_no_adb">ADB TIDAK AKTIF</string>
     <string name="pane_paused">TERTUTUP BEBERAPA KALI · KETUK UNTUK MEMBUKA</string>
     <string name="pane_split">LAYAR TERBAGI MASIH AKTIF</string>
-    <string name="settings_pane_desc">Isi sisi kanan home: kotak pintasan, atau aplikasi lain yang langsung tampil di situ, misalnya Maps, Waze, atau YouTube. Jam, jadwal sholat, dan tiga pintasan pertama tetap di kiri. Perlu ADB aktif, dan lebih berat untuk headunit ber-RAM kecil.</string>
+    <string name="settings_pane_desc">Isi sisi kanan home: kotak pintasan, atau aplikasi lain yang langsung tampil di situ, misalnya Maps, Waze, atau YouTube. Jam, jadwal sholat, dan tiga pintasan pertama tetap di kiri. Perlu ADB aktif (selama mati, home memakai kotak pintasan), dan lebih berat untuk headunit ber-RAM kecil.</string>
     <string name="settings_pane_other">APLIKASI LAIN</string>
     <string name="settings_pane_other_on">APLIKASI LAIN · %s</string>
     <string name="settings_pane_pick">Aplikasi yang tampil di home</string>
+    <string name="pane_lost">ADB tidak aktif, jadi home memakai kotak pintasan dulu. %s tampil lagi sendiri setelah ADB aktif.</string>
+    <string name="settings_pane_wait_adb">ADB belum aktif, jadi home memakai kotak pintasan dulu. %s tampil sendiri setelah ADB aktif. Pilih lagi aplikasinya untuk melihat cara mengaktifkannya.</string>
+    <string name="settings_pane_wait_reboot">Home memakai kotak pintasan dulu: firmware belum mengizinkan jendela aplikasi. Nyalakan ulang headunit, lalu %s dicoba lagi sendiri.</string>
 </resources>

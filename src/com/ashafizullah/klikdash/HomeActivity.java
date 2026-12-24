@@ -331,7 +331,7 @@ public class HomeActivity extends Activity {
         if (safe || Theme.stale(this, themeBuilt)) return;
         reloadPrefs();
         if (HomeApps.tileCount(prefs) != shown + 1) { recreate(); return; } // jumlah ubin diganti di Pengaturan
-        if (!java.util.Objects.equals(AppPane.get(this, prefs), pane != null ? pane.cn : null)) { recreate(); return; }
+        if (!java.util.Objects.equals(AppPane.now(this, prefs), pane != null ? pane.cn : null)) { recreate(); return; }
         refreshLock(); // PIN bisa diatur atau dihapus di Pengaturan
         keepOrientation();
         StartApp.attach(this);
@@ -355,6 +355,7 @@ public class HomeActivity extends Activity {
         resumed = true;
         poke();
         update.resume();
+        paneWatch.start();
     }
 
     // ---------------------------------------------------------------- tampilan utama (launcher default)
@@ -467,6 +468,8 @@ public class HomeActivity extends Activity {
 
     /** Terkunci: hanya gembok (dan sambutan, yang menutup sendiri) yang menerima sentuhan. */
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        touching = e.getActionMasked() != MotionEvent.ACTION_UP && e.getActionMasked() != MotionEvent.ACTION_CANCEL;
+        touchedAt = SystemClock.uptimeMillis();
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
             saverSwallow = saverShown();
             poke();
@@ -612,6 +615,22 @@ public class HomeActivity extends Activity {
 
     /** Aplikasi pilihan pengguna di tempat kotak pintasan (Pengaturan › TAMPILAN HOME); null = kotak pintasan. */
     AppPane pane;
+    final AppPane.Watch paneWatch = new AppPane.Watch(this);
+    /** Sentuhan terakhir di home, dan apakah jari masih menempel. */
+    private long touchedAt;
+    private boolean touching;
+
+    /** Home boleh dibangun ulang tanpa mengganggu: tidak sedang disentuh, dan tidak ada yang tampil di atasnya. */
+    boolean calm() {
+        for (HomeViews.Tile t : tiles) if (t != null && t.dragging) return false;
+        return !touching && SystemClock.uptimeMillis() - touchedAt > 1500 && !overlaid() && !saverShown()
+                && !SplitScreen.active && getSystemService(UserManager.class).isUserUnlocked();
+    }
+
+    void rebuild() {
+        rebuilding = true;
+        recreate();
+    }
 
     @Override protected void onPause() {
         Guard.shown(this); // tertutup aplikasi lain (mis. Al-Qur'an dibuka saat boot) sebelum frame pertama: bukan gagal
@@ -622,6 +641,7 @@ public class HomeActivity extends Activity {
             return;
         }
         resumed = false;
+        paneWatch.stop();
         quick.close();
         home.removeCallbacks(idle);
         hideSaver(); // kembali ke home berarti home, bukan screensaver
@@ -851,7 +871,7 @@ public class HomeActivity extends Activity {
     View buildHome() {
         int n = HomeApps.tileCount(prefs);
         shown = n - 1;
-        android.content.ComponentName paneCn = AppPane.get(this, prefs);
+        android.content.ComponentName paneCn = AppPane.now(this, prefs);
         pane = paneCn != null ? new AppPane(this, paneCn) : null;
         if (pane != null) n = 12; // panel jam sempit: sisanya untuk aplikasi itu
         // Aplikasi di home: pintasan pertama dan SEMUA pindah ke baris kecil di bawah jadwal sholat, menggantikan penggaris.

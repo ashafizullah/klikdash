@@ -305,7 +305,10 @@ public class SettingsActivity extends Activity {
             android.content.ComponentName on = AppPane.get(this, prefs);
             String name = on != null ? StartApp.label(this, on) : null;
             if (name != null && name.length() > 14) name = name.substring(0, 13) + "…";
-            look.add(row(getString(R.string.settings_pane_title), getString(R.string.settings_pane_desc),
+            // Dipilih tapi belum bisa tampil: home memakai kotak pintasan dulu, jelaskan kenapa.
+            String desc = on == null || AppPane.now(this, prefs) != null ? getString(R.string.settings_pane_desc)
+                    : getString(AppPane.blocked(prefs) ? R.string.settings_pane_wait_reboot : R.string.settings_pane_wait_adb, name);
+            look.add(row(getString(R.string.settings_pane_title), desc,
                     key(getString(R.string.settings_pane_off), on == null, () -> {
                         prefs.edit().remove(AppPane.PREF).apply();
                         rebuildKeepScroll(); // home dibangun ulang saat tampil lagi
@@ -843,7 +846,7 @@ public class SettingsActivity extends Activity {
                 HelpVideo.fail(this, getString(HomeSwitch.failure(this, r)), HelpVideo.forAdb(this, r));
                 return;
             }
-            prefs.edit().putString(AppPane.PREF, cn.flattenToString()).apply();
+            AppPane.choose(prefs, cn);
             rebuildKeepScroll();
             Notice.ok(this, getString(R.string.settings_pane_done));
         }));
