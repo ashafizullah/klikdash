@@ -65,10 +65,12 @@ final class SplitScreen {
         /** Komponen dasar task, mis. com.google.android.youtube/com.google...WatchWhileActivity. */
         String cn, pkg;
         Stack stack;
+        final Rect bounds = new Rect();
     }
 
     private static final Pattern STACK = Pattern.compile("^(?:Stack|RootTask) id=(\\d+) bounds=\\[(-?\\d+),(-?\\d+)\\]\\[(-?\\d+),(-?\\d+)\\]");
     private static final Pattern TASK = Pattern.compile("^\\s+taskId=(\\d+): (([^/\\s]+)/\\S+) ");
+    private static final Pattern BOUNDS = Pattern.compile(" bounds=\\[(-?\\d+),(-?\\d+)\\]\\[(-?\\d+),(-?\\d+)\\]");
     private static final Pattern MODE_RE = Pattern.compile("mWindowingMode=([a-z-]+)");
     private static final Pattern TYPE_RE = Pattern.compile("mActivityType=([a-z]+)");
 
@@ -93,6 +95,9 @@ final class SplitScreen {
                 t.cn = m.group(2);
                 t.pkg = m.group(3);
                 t.stack = cur;
+                Matcher b = BOUNDS.matcher(line);
+                if (b.find()) t.bounds.set(Integer.parseInt(b.group(1)), Integer.parseInt(b.group(2)),
+                        Integer.parseInt(b.group(3)), Integer.parseInt(b.group(4)));
                 cur.tasks.add(t);
                 continue;
             }

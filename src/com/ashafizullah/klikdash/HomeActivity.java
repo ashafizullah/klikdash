@@ -362,6 +362,7 @@ public class HomeActivity extends Activity {
         poke();
         update.resume();
         paneWatch.start();
+        if (pane != null) pane.keep();
     }
 
     // ---------------------------------------------------------------- tampilan utama (launcher default)

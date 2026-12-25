@@ -66,7 +66,7 @@ final class AppPane {
      * Letak jendela aplikasinya yang sedang tampil, atau null. Statis: home yang dibangun ulang (layar berputar, tema berganti)
      * tetap tertutup jendela itu dan tidak menerima kabar "paling depan", jadi harus tahu aplikasinya perlu dipindah.
      */
-    private static Rect shownAt;
+    private static volatile Rect shownAt;
 
     private final HomeActivity h;
     final ComponentName cn;
@@ -171,6 +171,7 @@ final class AppPane {
     void close() {
         dead = true;
         view.removeCallbacks(check);
+        view.removeCallbacks(keep);
     }
 
     /** Aplikasinya sedang tampil di samping panel jam. */
@@ -206,6 +207,48 @@ final class AppPane {
         if (dead || top || busy || !h.resumed || shownAt == null || view.getWidth() == 0 || shownAt.equals(place())) return;
         open(null);
     }
+
+    private final Runnable keep = this::keepNow;
+    /** Ukuran yang diberikan firmware walau yang diminta {@link #shownAt} (mis. ukuran minimum aplikasinya). */
+    private Rect settled;
+
+    /**
+     * Selama aplikasinya tampil: tiap 5 detik jendelanya dikembalikan ke tempatnya bila tergeser. Bilah judul dan pinggir
+     * jendela freeform (30dp di luarnya) bisa terseret jari, dan sistem tidak memberi kabar ke home.
+     */
+    void keep() {
+        view.removeCallbacks(keep);
+        if (!dead && !top && shownAt != null) view.postDelayed(keep, 5000);
+    }
+
+    private void keepNow() {
+        Rect b = shownAt;
+        if (dead || top || b == null || !h.resumed) return; // dilanjutkan opened() atau onResume
+        if (busy || SplitScreen.active) {
+            keep();
+            return;
+        }
+        Rect ok = settled;
+        worker().post(() -> {
+            Rect now = null;
+            try {
+                SplitScreen.Task t = find(SplitScreen.parse(Tweaks.exec("am stack list")));
+                // Selayar penuh (tombol di bilah judul) = keinginan pengguna: dibiarkan.
+                if (t != null && t.stack.mode.equals("freeform") && !t.bounds.isEmpty() && !t.bounds.equals(b)
+                        && !t.bounds.equals(ok) && b.equals(shownAt)) {
+                    t = find(list("am task resize " + t.id + size(b)));
+                    if (t != null) now = t.bounds;
+                }
+            } catch (IOException ignored) { } // ADB mati: ditangani saat home tampil lagi
+            Rect got = now;
+            h.runOnUiThread(() -> {
+                if (got != null && b.equals(shownAt)) settled = got;
+                keep();
+            });
+        });
+    }
+
+    private static String size(Rect b) { return " " + b.left + " " + b.top + " " + b.right + " " + b.bottom; }
 
     private void set(int s) {
         if (state == s) return;
@@ -297,6 +340,8 @@ final class AppPane {
         set(r);
         if (r == IDLE) failed = false;
         shownAt = pane && r == IDLE ? at : null;
+        settled = null;
+        keep();
         if (r == NEED_REBOOT) {
             h.prefs.edit().putString(BLOCKED, HomeActivity.bootId()).apply();
             tell = h.getString(R.string.split_need_reboot);
@@ -330,7 +375,6 @@ final class AppPane {
     }
 
     private int window(Rect b) throws IOException {
-        String size = " " + b.left + " " + b.top + " " + b.right + " " + b.bottom;
         SplitScreen.Task t = find(list("am start --windowingMode 5 " + intent()));
         if (t != null && !t.stack.mode.equals("freeform") && Build.VERSION.SDK_INT < 31) {
             // Android 10-11: task yang sudah berjalan selayar penuh tidak ikut berubah; pindahkan ke stack jangkar freeform.
@@ -347,7 +391,7 @@ final class AppPane {
             Tweaks.exec("am start -a android.intent.action.MAIN -c android.intent.category.HOME");
             return NEED_REBOOT;
         }
-        Tweaks.exec("am task resize " + t.id + size);
+        Tweaks.exec("am task resize " + t.id + size(b));
         return IDLE;
     }
 
