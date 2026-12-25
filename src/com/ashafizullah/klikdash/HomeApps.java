@@ -292,13 +292,17 @@ final class HomeApps {
     void launch(ComponentName cn) {
         h.userLaunch = true;
         if (h.pane != null && h.pane.launch(cn)) return;
-        if (SplitScreen.reopen(cn)) return;
+        if (SplitScreen.reopen(cn) || AppPane.openFull(h, cn)) return;
+        start(cn, null);
+    }
+
+    void start(ComponentName cn, android.os.Bundle options) {
         Intent i = new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(cn)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
-            h.startActivity(i);
+            h.startActivity(i, options);
         } catch (Exception e) {
             Intent li = h.getPackageManager().getLaunchIntentForPackage(cn.getPackageName());
             try {

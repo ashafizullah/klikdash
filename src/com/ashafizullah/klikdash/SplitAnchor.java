@@ -9,7 +9,7 @@ import android.os.Bundle;
  * lewat {@code am start}). Transparan, tanpa animasi, dan menutup sendiri begitu tertutup task itu (onStop), atau
  * setelah 5 detik bila tidak ada yang dipindah. Diekspor karena dibuka dari shell ADB.
  */
-public final class SplitAnchor extends Activity {
+public class SplitAnchor extends Activity {
     private static java.lang.ref.WeakReference<SplitAnchor> last = new java.lang.ref.WeakReference<>(null);
 
     /** Tutup sekarang ({@link AppPane}: di freeform jangkar tidak tertutup penuh, jadi onStop tidak datang). */

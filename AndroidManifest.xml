@@ -119,6 +119,16 @@
             android:resizeableActivity="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Jangkar layar penuh (AppPane.openFull); terpisah karena Android mengingat mode jendela tiap activity. -->
+        <activity
+            android:name=".FullAnchor"
+            android:exported="true"
+            android:taskAffinity="com.ashafizullah.klikdash.full"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <receiver
             android:name=".PrayerAlarm"
             android:exported="false" />

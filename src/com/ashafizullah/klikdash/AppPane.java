@@ -35,6 +35,8 @@ import java.util.List;
  */
 final class AppPane {
     static final String PREF = "homeApp";
+    /** Aplikasi yang pernah tampil di home dan belum dikembalikan ke layar penuh, lihat {@link #openFull}. */
+    private static final String PAST = "homeAppPast";
     /** Intent dari {@link #raise}: bukan tombol Home, jadi laci tidak ditutup. */
     static final String RAISE = "raise";
     /** Boot saat firmware menolak jendela freeform: tidak dicoba lagi sampai headunit dinyalakan ulang. */
@@ -87,6 +89,60 @@ final class AppPane {
         String l = StartApp.label(h, cn);
         label = l != null ? l : "";
         view = new Frame(h);
+        java.util.Set<String> past = past(h.prefs);
+        if (past.add(cn.flattenToString())) h.prefs.edit().putStringSet(PAST, past).apply();
+    }
+
+    private static java.util.Set<String> past(SharedPreferences p) {
+        return new java.util.HashSet<>(p.getStringSet(PAST, java.util.Collections.emptySet()));
+    }
+
+    /**
+     * Android 10+ mengingat jendela freeform tiap aplikasi: yang pernah tampil di home akan terus terbuka mengambang dari
+     * pintasannya, juga setelah pilihannya diganti. Di sini dibuka selayar penuh; sekali berhasil, Android mengingat itu.
+     * true bila {@code cn} ditangani di sini.
+     */
+    static boolean openFull(HomeActivity h, ComponentName cn) {
+        if (!supported() || !past(h.prefs).contains(cn.flattenToString())) return false;
+        Rect all = screen(h);
+        worker().post(() -> {
+            boolean done;
+            try {
+                SplitScreen.Task t = find(h, cn, list("am start --windowingMode 1 " + intent(cn)));
+                if (t != null && t.stack.mode.equals("freeform")) t = find(h, cn, move(h, t, 1));
+                done = t != null && !t.stack.mode.equals("freeform");
+                if (t == null) throw new IOException("tidak terbuka");
+            } catch (IOException e) { // ADB mati: jendela sebesar layar, dicoba lagi lain kali
+                h.runOnUiThread(() -> {
+                    // Android 10-11 mengabaikan mode layar penuh di sini: jendela freeform sebesar layar.
+                    boolean full = Build.VERSION.SDK_INT >= 31;
+                    android.app.ActivityOptions a = android.app.ActivityOptions.makeBasic();
+                    android.os.Bundle o = (full ? a : a.setLaunchBounds(all)).toBundle();
+                    o.putInt("android.activity.windowingMode", full ? 1 : 5);
+                    h.apps.start(cn, o);
+                });
+                return;
+            }
+            if (!done) return;
+            h.runOnUiThread(() -> {
+                java.util.Set<String> past = past(h.prefs);
+                if (past.remove(cn.flattenToString())) h.prefs.edit().putStringSet(PAST, past).apply();
+            });
+        });
+        return true;
+    }
+
+    /** Android 10-11: pindahkan task ke stack bermode {@code mode} lewat {@link SplitAnchor}, karena am start tidak mengubahnya. */
+    private static List<SplitScreen.Stack> move(HomeActivity h, SplitScreen.Task t, int mode) throws IOException {
+        String anchor = h.getPackageName() + "/" + (mode == 5 ? SplitAnchor.class : FullAnchor.class).getName(), want = mode == 5 ? "freeform" : "fullscreen";
+        SplitScreen.Task a = null;
+        List<SplitScreen.Stack> now = list("am start --windowingMode " + mode + " -n " + anchor);
+        for (SplitScreen.Stack s : now) {
+            for (SplitScreen.Task x : s.tasks) if (x.cn.equals(anchor) && s.mode.equals(want)) a = x;
+        }
+        if (a != null) now = list("am stack move-task " + t.id + " " + a.stack.id + " true");
+        SplitAnchor.dismiss();
+        return now;
     }
 
     static boolean supported() { return Build.VERSION.SDK_INT >= 29; }
@@ -123,16 +179,20 @@ final class AppPane {
      * {@code o} aplikasi yang sama dengan pilihan di home. Aplikasi KlikDash sendiri (Al-Qur'an, Dzikir, ...) satu paket
      * dengan home, jadi dibandingkan per layar, bukan per paket.
      */
-    private boolean same(ComponentName o) {
+    private boolean same(ComponentName o) { return same(h, cn, o); }
+
+    private static boolean same(Context h, ComponentName cn, ComponentName o) {
         return cn.getPackageName().equals(h.getPackageName()) ? cn.equals(o) : cn.getPackageName().equals(o.getPackageName());
     }
 
     /** Task aplikasinya yang paling depan, atau null. */
-    private SplitScreen.Task find(List<SplitScreen.Stack> stacks) {
+    private SplitScreen.Task find(List<SplitScreen.Stack> stacks) { return find(h, cn, stacks); }
+
+    private static SplitScreen.Task find(Context h, ComponentName cn, List<SplitScreen.Stack> stacks) {
         for (SplitScreen.Stack s : stacks) {
             for (int i = s.tasks.size() - 1; i >= 0; i--) {
                 ComponentName t = ComponentName.unflattenFromString(s.tasks.get(i).cn);
-                if (t != null && same(t)) return s.tasks.get(i);
+                if (t != null && same(h, cn, t)) return s.tasks.get(i);
             }
         }
         return null;
@@ -295,8 +355,10 @@ final class AppPane {
     }
 
     /** Layar tanpa bilah sistem. */
+    private Rect screen() { return screen(h); }
+
     @SuppressWarnings("deprecation")
-    private Rect screen() {
+    private static Rect screen(HomeActivity h) {
         View d = h.getWindow().getDecorView();
         Rect r = new Rect(0, 0, d.getWidth(), d.getHeight());
         WindowInsets in = d.getRootWindowInsets();
@@ -365,7 +427,9 @@ final class AppPane {
     }
 
     /** Seperti ketukan ikon launcher, tanpa animasi: aplikasinya langsung di tempatnya. */
-    private String intent() {
+    private String intent() { return intent(cn); }
+
+    private static String intent(ComponentName cn) {
         return "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10210000 -n '" + cn.flattenToString() + "'";
     }
 
@@ -378,13 +442,7 @@ final class AppPane {
         SplitScreen.Task t = find(list("am start --windowingMode 5 " + intent()));
         if (t != null && !t.stack.mode.equals("freeform") && Build.VERSION.SDK_INT < 31) {
             // Android 10-11: task yang sudah berjalan selayar penuh tidak ikut berubah; pindahkan ke stack jangkar freeform.
-            String anchor = h.getPackageName() + "/" + SplitAnchor.class.getName();
-            SplitScreen.Task a = null;
-            for (SplitScreen.Stack s : list("am start --windowingMode 5 -n " + anchor)) {
-                for (SplitScreen.Task x : s.tasks) if (x.cn.equals(anchor) && s.mode.equals("freeform")) a = x;
-            }
-            if (a != null) t = find(list("am stack move-task " + t.id + " " + a.stack.id + " true"));
-            SplitAnchor.dismiss();
+            t = find(move(h, t, 5));
         }
         if (t == null || !t.stack.mode.equals("freeform")) {
             // Firmware membukanya selayar penuh: jangan sampai pengguna tidak bisa kembali ke home.
