@@ -42,16 +42,16 @@
     <string name="account_linked_desc_account">This car is saved as %1$s in the KlikBeam account %2$s. Rename or remove it in the KlikBeam app.</string>
 
     <string name="account_enc_title">LOCATION ENCRYPTION</string>
-    <string name="account_enc_on">On. Routes, the parking spot and the guard\'s contents are locked on this headunit; only phones on your account can open them, not the KlikBeam server.</string>
-    <string name="account_enc_off">Off. Routes, the parking spot and the guard\'s contents will be locked so only phones on your account can open them, not the KlikBeam server. It turns on by itself when the latest KlikBeam app is opened on your phone, or right now by scanning the QR code.</string>
+    <string name="account_enc_on">On. Car locations are end-to-end encrypted.</string>
+    <string name="account_enc_off">Off. It turns on by itself when the latest KlikBeam app is opened on your phone, or right now by scanning the QR code.</string>
     <string name="account_enc_rescan">Needs a new scan: the KlikBeam account doesn\'t know this headunit\'s key. Trips are kept here and sent once the QR code is scanned.</string>
     <string name="account_enc_enable">SHOW QR</string>
     <string name="account_enc_wait">Preparing the QR code…</string>
     <string name="account_enc_steps">Scan this QR code with the camera of a phone that is signed in to your KlikBeam account, then press ENCRYPT in the app. The code holds your car\'s location key: don\'t photograph or share it.</string>
-    <string name="account_enc_confirm">Locations are encrypted: only phones on that account can open them.</string>
+    <string name="account_enc_confirm">Car locations are end-to-end encrypted.</string>
     <string name="account_enc_none">Locations are not encrypted yet, because the code was typed or KlikBeam on the phone is an old version. Encryption turns on by itself when the latest KlikBeam app is opened on the phone, or with the QR code in this tab.</string>
     <string name="account_enc_wrong">The encryption key from the phone doesn\'t match this headunit\'s QR code. Reject it, then create a new code.</string>
-    <string name="account_enc_auto">On, turned on automatically. Routes, the parking spot and the guard\'s contents are locked on this headunit; only phones on your account can open them. Scan the QR code once to make sure the key was never swapped on the way.</string>
+    <string name="account_enc_auto">On, turned on automatically. Car locations are end-to-end encrypted. Scan the QR code once to make sure the key was never swapped on the way.</string>
     <string name="account_enc_rescan_auto">Waiting for a new key: encryption was reset in the KlikBeam account. Open KlikBeam on your phone, or scan the QR code. Trips are kept here until then.</string>
     <string name="account_enc_verify">VERIFY</string>
     <string name="account_enc_verify_steps">Scan this QR code with the camera of a phone that is signed in to your KlikBeam account. Press MATCHES only if KlikBeam shows \"verified\". The code holds your car\'s location key: don\'t photograph or share it.</string>
