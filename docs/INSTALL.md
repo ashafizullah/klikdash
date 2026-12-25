@@ -160,7 +160,8 @@ working.**
 - **All apps:** tap the **SEMUA** tile. Tap **CARI APLIKASI** ("search apps") and type part of a name to filter;
   when one app is left, the keyboard's search key opens it. Long-press an app there to open its info (for example to
   uninstall).
-- **Quick panel:** tap **☰** at the top left of the home screen, or swipe in from the left edge: media volume (with
+- **Quick panel:** tap **☰** at the top left of the home screen, or swipe in from the left edge (the right edge with
+  left-hand drive): media volume (with
   **MUTE**), screen brightness, **LAYAR TERBAGI** (split screen), **SCREENSAVER SEKARANG** (screensaver now) and
   **⚙ PENGATURAN** (Settings). In this guide **⚙ › …** means Settings opened from here; before 1.9.8 it was the ⚙
   button on the home screen.
@@ -174,6 +175,13 @@ working.**
   including SEMUA). Fewer tiles means a bigger clock, speed, date and prayer
   times on the left, and bigger tiles, icons and text. Hidden shortcuts are kept and come back when you
   raise the number again.
+- **An app on the home screen** (since 1.13.0, Android 10 and later): **⚙ › Launcher › TAMPILAN HOME / HOME SCREEN ›
+  APLIKASI LAIN / OTHER APP**, then pick Maps, Waze, YouTube or any other app. It takes the place of the shortcuts; the
+  clock, prayer times and first three shortcuts stay beside it. Needs USB debugging, and some headunits need one restart
+  before the app appears. While ADB is off, the usual shortcuts are shown. Heavier on headunits with little RAM. Pick
+  **PINTASAN / SHORTCUTS** to go back.
+- **Left-hand drive** (since 1.13.0): **⚙ › Launcher › POSISI SETIR / STEERING WHEEL › KIRI / LEFT** moves the shortcuts to
+  the left, next to the driver, and the clock to the right.
 - **CPU temperature** at the top left turns amber from 70 °C and red ("PANAS", hot) from 85 °C.
 
 ## Power saver (Hemat Daya)

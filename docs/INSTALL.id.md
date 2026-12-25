@@ -156,7 +156,7 @@ tidak berfungsi.**
 - **Semua aplikasi:** ketuk pintasan **SEMUA**. Ketuk **CARI APLIKASI** lalu ketik sebagian namanya untuk
   menyaring; bila tinggal satu, tombol cari di keyboard langsung membukanya. Tekan lama sebuah aplikasi di sana untuk
   membuka infonya (misalnya untuk uninstall).
-- **Panel cepat:** ketuk **☰** di kiri atas home, atau geser dari tepi kiri layar: volume media (dengan **MUTE**),
+- **Panel cepat:** ketuk **☰** di kiri atas home, atau geser dari tepi kiri layar (setir kiri: tepi kanan): volume media (dengan **MUTE**),
   kecerahan layar, **LAYAR TERBAGI**, **SCREENSAVER SEKARANG**, dan **⚙ PENGATURAN**. Di panduan ini **⚙ › …**
   berarti Pengaturan yang dibuka dari sini; sebelum 1.9.8 lewat tombol ⚙ di home.
 - **Dua aplikasi dalam satu layar:** **☰ › LAYAR TERBAGI › PILIH 2 APLIKASI**, pilih aplikasi kiri, lalu kanan
@@ -168,6 +168,13 @@ tidak berfungsi.**
 - **Pintasan lebih besar:** buka **⚙**, lalu di **JUMLAH PINTASAN** pilih 9, 6, atau 4 (bawaan 12, termasuk SEMUA).
   Makin sedikit, makin besar jam, kecepatan, tanggal, dan jadwal sholat di kiri, juga pintasan, ikon, dan tulisannya. Pintasan yang tidak tampil tetap tersimpan dan muncul
   lagi bila jumlahnya ditambah.
+- **Aplikasi di home** (sejak 1.13.0, Android 10 ke atas): **⚙ › Launcher › TAMPILAN HOME › APLIKASI LAIN**, lalu pilih
+  Maps, Waze, YouTube, atau aplikasi lain. Aplikasinya tampil di tempat kotak pintasan; jam, jadwal sholat, dan tiga
+  pintasan pertama tetap di sampingnya. Butuh USB debugging, dan sebagian headunit perlu dinyalakan ulang sekali sebelum
+  aplikasinya tampil. Selama ADB mati, home memakai kotak pintasan biasa. Lebih berat untuk headunit ber-RAM kecil.
+  Pilih **PINTASAN** untuk kembali.
+- **Setir kiri** (sejak 1.13.0): **⚙ › Launcher › POSISI SETIR › KIRI** memindahkan pintasan ke kiri, dekat pengemudi, dan
+  panel jam ke kanan.
 - **Suhu CPU** di kiri atas berwarna amber mulai 70 °C dan merah ("PANAS") mulai 85 °C.
 
 ## Hemat Daya

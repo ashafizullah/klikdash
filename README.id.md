@@ -45,10 +45,13 @@ merender animasi 3D (~40% CPU).
 ## Fitur
 
 - **Home:** jam besar, kecepatan dari GPS, tanggal Masehi dan Hijriah, suhu CPU, serta hingga 11 pintasan yang bisa
-  disusun ulang dengan tekan lama (tampilkan 12, 9, 6, atau 4 pintasan: makin sedikit, makin besar jam dan pintasannya, makin mudah dibaca).
+  disusun ulang dengan tekan lama lalu geser (tampilkan 12, 9, 6, atau 4 pintasan: makin sedikit, makin besar jam dan pintasannya, makin mudah dibaca).
+  Tekan lama lalu lepas untuk mengganti atau mengosongkan pintasan, atau ubah semuanya dari daftar di Pengaturan.
 - **Aplikasi di home (opsional):** tampilkan Maps, Waze, YouTube, atau aplikasi lain di tempat kotak pintasan
-  (**⚙ › Launcher › TAMPILAN HOME**). Android 10 ke atas, perlu USB debugging headunit.
-- **Posisi setir:** pintasan di kanan untuk setir kanan (bawaan), atau di kiri untuk setir kiri.
+  (**⚙ › Launcher › TAMPILAN HOME**). Android 10 ke atas, perlu USB debugging headunit; sebagian headunit
+  perlu dinyalakan ulang sekali dulu. Selama ADB mati, home memakai kotak pintasan biasa. Lebih berat untuk headunit ber-RAM kecil.
+- **Posisi setir:** pintasan di kanan untuk setir kanan (bawaan), atau di kiri untuk setir kiri
+  (**⚙ › Launcher › POSISI SETIR**).
 - **Jadwal sholat:** offline, metode Kemenag (JAKIM di Malaysia), lokasi dari GPS, hitung mundur ke waktu sholat berikutnya.
 - **Al-Qur'an:** 114 surah dengan teks dan terjemahan Kemenag, murattal Mishary Rashid Alafasy per ayat, bisa
   dibaca offline. Mode layar penuh menampilkan hanya ayat yang sedang dibaca, dengan huruf sebesar yang muat.
@@ -154,7 +157,7 @@ Launcher NWD lama **tidak dihapus**. Prosesnya tetap ada karena juga menangani i
   terhubung ke akun, yang dikirim ke server KlikBeam untuk ditampilkan di HP Anda: rute, jarak, waktu, dan kecepatan
   perjalanan, lokasi parkir terakhir, serta waktu dan lokasi saat mobil dinyalakan; untuk anti maling juga nama
   hotspot dan perangkat Bluetooth yang tersambung. Bila **⚙ › AKUN › ENKRIPSI LOKASI** aktif, lokasi dan isi anti
-  maling dikunci di headunit dan hanya bisa dibuka di HP pada akun Anda; jam, jarak, dan kecepatan tidak ikut
+  maling terenkripsi end-to-end: hanya HP di akun Anda yang bisa membukanya. Jam, jarak, dan kecepatan tidak ikut
   dienkripsi. Untuk nama kota di jadwal sholat, koordinat dikirim ke layanan geocoder bawaan Android headunit bila
   ada. Lihat [kebijakan privasi KlikBeam](https://klikbeam.ashafizullah.com/privacy).
 - **Privasi dan biaya asisten suara.** Ucapan Anda ditranskripsi oleh pengenal yang dipilih di **Pengenalan

@@ -45,10 +45,13 @@ stock launcher renders a 3D animation nonstop (~40% CPU).
 ## Features
 
 - **Home:** large clock, speed from GPS, Gregorian and Hijri date, CPU temperature, and up to 11 shortcuts you can
-  rearrange by long-pressing (show 12, 9, 6 or 4 shortcuts: with fewer shortcuts the clock and the shortcuts are bigger and easier to read).
+  rearrange by long-pressing and dragging (show 12, 9, 6 or 4 shortcuts: with fewer shortcuts the clock and the shortcuts are bigger and easier to read).
+  Long-press and let go to change or clear a shortcut, or edit them all from a list in Settings.
 - **An app on the home screen (optional):** show Maps, Waze, YouTube or any other app in place of the shortcuts
-  (**⚙ › Launcher › HOME SCREEN**). Android 10 and later, needs the headunit's USB debugging.
-- **Steering side:** shortcuts on the right for right-hand drive (default) or on the left for left-hand drive.
+  (**⚙ › Launcher › HOME SCREEN**). Android 10 and later, needs the headunit's USB debugging; some
+  headunits need one restart first. While ADB is off, the usual shortcuts are shown. Heavier on headunits with little RAM.
+- **Steering side:** shortcuts on the right for right-hand drive (default) or on the left for left-hand drive
+  (**⚙ › Launcher › STEERING WHEEL**).
 - **Prayer times:** offline, Kemenag method (JAKIM in Malaysia), location from GPS, live countdown to the next prayer.
 - **Al-Qur'an:** all 114 surahs with Kemenag text and translation, verse-by-verse recitation by Mishary Rashid
   Alafasy, readable offline. Full screen mode shows only the verse being recited, in the largest type that fits.
@@ -153,8 +156,8 @@ The old NWD launcher is **not removed**. Its process stays because it also handl
   the headunit is linked to an account, this is sent to the KlikBeam server to show on your phone: the route, distance,
   time and speed of each trip, the last parking spot, and when and where the car is started; for the anti-theft guard
   also the names of connected hotspots and Bluetooth devices. With **⚙ › ACCOUNT › LOCATION ENCRYPTION** on, locations
-  and the guard's contents are locked on the headunit and can only be opened on phones on your account; times,
-  distances and speeds are not encrypted. To show the city name with the prayer times, the coordinates go to the
+  and the guard's contents are end-to-end encrypted: only phones on your account can open them. Times, distances and
+  speeds are not encrypted. To show the city name with the prayer times, the coordinates go to the
   headunit's built-in Android geocoder service, if it has one. See the
   [KlikBeam privacy policy](https://klikbeam.ashafizullah.com/privacy).
 - **Voice assistant privacy and cost.** What you say is transcribed by the recognizer chosen under
