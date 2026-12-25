@@ -46,6 +46,9 @@ merender animasi 3D (~40% CPU).
 
 - **Home:** jam besar, kecepatan dari GPS, tanggal Masehi dan Hijriah, suhu CPU, serta hingga 11 pintasan yang bisa
   disusun ulang dengan tekan lama (tampilkan 12, 9, 6, atau 4 pintasan: makin sedikit, makin besar jam dan pintasannya, makin mudah dibaca).
+- **Aplikasi di home (opsional):** tampilkan Maps, Waze, YouTube, atau aplikasi lain di tempat kotak pintasan
+  (**⚙ › Launcher › TAMPILAN HOME**). Android 10 ke atas, perlu USB debugging headunit.
+- **Posisi setir:** pintasan di kanan untuk setir kanan (bawaan), atau di kiri untuk setir kiri.
 - **Jadwal sholat:** offline, metode Kemenag (JAKIM di Malaysia), lokasi dari GPS, hitung mundur ke waktu sholat berikutnya.
 - **Al-Qur'an:** 114 surah dengan teks dan terjemahan Kemenag, murattal Mishary Rashid Alafasy per ayat, bisa
   dibaca offline. Mode layar penuh menampilkan hanya ayat yang sedang dibaca, dengan huruf sebesar yang muat.
@@ -65,7 +68,7 @@ merender animasi 3D (~40% CPU).
   perjalanan 7 hari di HP, gratis. Langganan **Pro** menambah riwayat 1 tahun, sampai 5 mobil, statistik dan ekspor,
   pengingat servis, catatan BBM, dan anti maling. Selain fitur akun ini, semua fitur KlikDash gratis. Data yang
   dikirim: lihat [Catatan](#catatan).
-- **Panel cepat:** ketuk **☰** di kiri atas home, atau geser dari tepi kiri layar: volume media, kecerahan layar,
+- **Panel cepat:** ketuk **☰** di kiri atas home, atau geser dari tepi kiri layar (setir kiri: tepi kanan): volume media, kecerahan layar,
   layar terbagi, screensaver sekarang, dan **⚙ PENGATURAN**.
 - **Layar terbagi:** dua aplikasi berdampingan, misalnya YouTube dan Maps (**☰ › LAYAR TERBAGI**). Geser pegangan
   di tengah untuk mengubah ukuran; ketuk untuk menutup salah satu, menukar sisi, atau menutup keduanya. Butuh USB

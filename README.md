@@ -46,6 +46,9 @@ stock launcher renders a 3D animation nonstop (~40% CPU).
 
 - **Home:** large clock, speed from GPS, Gregorian and Hijri date, CPU temperature, and up to 11 shortcuts you can
   rearrange by long-pressing (show 12, 9, 6 or 4 shortcuts: with fewer shortcuts the clock and the shortcuts are bigger and easier to read).
+- **An app on the home screen (optional):** show Maps, Waze, YouTube or any other app in place of the shortcuts
+  (**⚙ › Launcher › HOME SCREEN**). Android 10 and later, needs the headunit's USB debugging.
+- **Steering side:** shortcuts on the right for right-hand drive (default) or on the left for left-hand drive.
 - **Prayer times:** offline, Kemenag method (JAKIM in Malaysia), location from GPS, live countdown to the next prayer.
 - **Al-Qur'an:** all 114 surahs with Kemenag text and translation, verse-by-verse recitation by Mishary Rashid
   Alafasy, readable offline. Full screen mode shows only the verse being recited, in the largest type that fits.
@@ -65,7 +68,7 @@ stock launcher renders a 3D animation nonstop (~40% CPU).
   days of trip history on your phone, free. The **Pro** subscription adds 1-year history, up to 5 cars, statistics and
   export, maintenance reminders, a fuel log and the anti-theft guard. Apart from these account features, everything in
   KlikDash is free. What is sent: see [Notes](#notes).
-- **Quick panel:** tap **☰** at the top left of the home screen, or swipe in from the left edge: media volume,
+- **Quick panel:** tap **☰** at the top left of the home screen, or swipe in from the left edge (the right edge with left-hand drive): media volume,
   screen brightness, split screen, screensaver now, and **⚙ SETTINGS**.
 - **Split screen:** two apps side by side, for example YouTube and Maps (**☰ › SPLIT SCREEN**). Drag the handle in
   the middle to resize; tap it to close one app, swap sides, or close both. Needs the headunit's USB debugging.
