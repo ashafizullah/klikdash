@@ -83,7 +83,8 @@ tanpa mengetik perintah.
 File itu mengunduh ADB resmi Google sekali, lalu membuka port 5555 dan (bila firmware mengizinkan) membuatnya tetap
 terbuka setelah headunit dinyalakan ulang.
 
-**Android 10 ke bawah, dengan MacBook** (atau Mac lain): salin dan tempel tiga perintah di Terminal.
+**Android 10 ke bawah, dengan MacBook** atau Mac lain (▶️ **[video tutorialnya](https://youtu.be/rOYZm3u_1oc)**, 4 menit): salin dan
+tempel tiga perintah di Terminal.
 
 1. Tekan **Command + spasi**, ketik `Terminal`, lalu tekan Return.
 2. Tempel perintah ini, lalu tekan Return. Isinya mengunduh ADB resmi Google ke folder utama Anda, cukup sekali.

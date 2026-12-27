@@ -87,7 +87,8 @@ tab: port 5555 is opened too, until the headunit restarts.
 The file downloads Google's official ADB once, then opens port 5555 and (where the firmware allows it) keeps it open
 after the headunit restarts.
 
-**Android 10 and older, with a MacBook** (or any other Mac): copy and paste three commands into Terminal.
+**Android 10 and older, with a MacBook** or any other Mac (▶️ **[video tutorial](https://youtu.be/rOYZm3u_1oc)**, in Indonesian,
+4 minutes): copy and paste three commands into Terminal.
 
 1. Press **Command + Space**, type `Terminal`, and press Return.
 2. Paste this command and press Return. It downloads Google's official ADB to your home folder, only once. If
