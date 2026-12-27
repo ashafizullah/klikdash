@@ -85,10 +85,35 @@ tab: port 5555 is opened too, until the headunit restarts.
 4. When it says **BERHASIL** (done), unplug the cable.
 
 The file downloads Google's official ADB once, then opens port 5555 and (where the firmware allows it) keeps it open
-after the headunit restarts. The manual way:
+after the headunit restarts.
 
-Headunits without a Wireless debugging menu (or Android 10 and older) need a computer with
-[Android platform-tools](https://developer.android.com/tools/releases/platform-tools):
+**Android 10 and older, with a MacBook** (or any other Mac): copy and paste three commands into Terminal.
+
+1. Press **Command + Space**, type `Terminal`, and press Return.
+2. Paste this command and press Return. It downloads Google's official ADB to your home folder, only once. If
+   *Possible Malware, Paste Blocked* appears: this warning is common when Terminal is rarely used. Check that the
+   command is the same, then click **Paste Anyway**.
+   ```
+   cd ~ && curl -O https://dl.google.com/android/repository/platform-tools-latest-darwin.zip && unzip -oq platform-tools-latest-darwin.zip
+   ```
+3. Connect the headunit to the MacBook with a USB cable that can transfer data (for a MacBook with only USB-C: a USB-C
+   to USB-A cable or an adapter). If *Allow accessory to connect?* appears, click **Allow**.
+4. Paste this command, then allow **Allow USB debugging?** on the headunit (tick **Always allow**). `unauthorized` in
+   Terminal is normal. If the list is empty, wait a moment and run it once more.
+   ```
+   ./platform-tools/adb devices
+   ```
+5. Paste this command. When it says `restarting in TCP mode port: 5555`, unplug the cable.
+   ```
+   ./platform-tools/adb -d shell setprop persist.adb.tcp.port 5555; ./platform-tools/adb -d tcpip 5555
+   ```
+
+The first part of the last command keeps the port open after the headunit restarts. Not every firmware allows it, so
+you can ignore a `failed to set property` message. If the port closes again, repeat from step 3 (open Terminal first).
+When you are done, you can delete the `platform-tools` folder and its zip file from your home folder.
+
+**The manual way, on any computer.** Headunits without a Wireless debugging menu (or Android 10 and older) need a
+computer with [Android platform-tools](https://developer.android.com/tools/releases/platform-tools):
 
 1. Connect the headunit and the computer to the same WiFi (for example your phone's hotspot).
 2. On the headunit, open **Settings › Developer options › Wireless debugging**, turn it on, then tap

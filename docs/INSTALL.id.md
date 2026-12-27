@@ -81,10 +81,35 @@ tanpa mengetik perintah.
 4. Setelah tertulis **BERHASIL**, cabut kabelnya.
 
 File itu mengunduh ADB resmi Google sekali, lalu membuka port 5555 dan (bila firmware mengizinkan) membuatnya tetap
-terbuka setelah headunit dinyalakan ulang. Cara manualnya:
+terbuka setelah headunit dinyalakan ulang.
 
-Headunit tanpa menu Wireless debugging (atau Android 10 ke bawah) perlu komputer yang terpasang
-[Android platform-tools](https://developer.android.com/tools/releases/platform-tools):
+**Android 10 ke bawah, dengan MacBook** (atau Mac lain): salin dan tempel tiga perintah di Terminal.
+
+1. Tekan **Command + spasi**, ketik `Terminal`, lalu tekan Return.
+2. Tempel perintah ini, lalu tekan Return. Isinya mengunduh ADB resmi Google ke folder utama Anda, cukup sekali.
+   Muncul *Possible Malware, Paste Blocked*? Peringatan itu biasa muncul kalau Terminal jarang dipakai. Pastikan
+   perintahnya sama, lalu klik **Paste Anyway**.
+   ```
+   cd ~ && curl -O https://dl.google.com/android/repository/platform-tools-latest-darwin.zip && unzip -oq platform-tools-latest-darwin.zip
+   ```
+3. Sambungkan headunit ke MacBook dengan kabel USB yang bisa transfer data (MacBook yang hanya punya USB-C: kabel
+   USB-C ke USB-A atau adaptor). Muncul *Allow accessory to connect?* Klik **Allow**.
+4. Tempel perintah ini, lalu izinkan **Allow USB debugging?** di headunit (centang **Always allow**). Tulisan
+   `unauthorized` di Terminal itu normal. Kalau daftarnya kosong, tunggu sebentar lalu jalankan sekali lagi.
+   ```
+   ./platform-tools/adb devices
+   ```
+5. Tempel perintah ini. Setelah tertulis `restarting in TCP mode port: 5555`, cabut kabelnya.
+   ```
+   ./platform-tools/adb -d shell setprop persist.adb.tcp.port 5555; ./platform-tools/adb -d tcpip 5555
+   ```
+
+Bagian pertama perintah terakhir membuat port tetap terbuka setelah headunit dinyalakan ulang. Tidak semua firmware
+mengizinkannya, jadi pesan `failed to set property` boleh diabaikan. Kalau port-nya tertutup lagi, ulangi dari langkah 3
+(buka Terminal dulu). Selesai memakainya, folder `platform-tools` dan file zip-nya di folder utama boleh dihapus.
+
+**Cara manual, untuk komputer apa pun.** Headunit tanpa menu Wireless debugging (atau Android 10 ke bawah) perlu
+komputer yang terpasang [Android platform-tools](https://developer.android.com/tools/releases/platform-tools):
 
 1. Sambungkan headunit dan komputer ke WiFi yang sama (misalnya hotspot HP).
 2. Di headunit, buka **Pengaturan › Opsi pengembang › Wireless debugging** (*Debugging nirkabel*), nyalakan,
