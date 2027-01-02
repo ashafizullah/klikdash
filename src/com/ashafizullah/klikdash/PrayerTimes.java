@@ -4,7 +4,9 @@ import java.util.Calendar;
 
 /**
  * Jadwal sholat dihitung di perangkat (tanpa internet). Dua metode ({@link #method}):
- * - Kemenag RI: Subuh saat matahari 20° di bawah ufuk, Isya 18°, ihtiyath +2 menit.
+ * - Kemenag RI: Subuh saat matahari 20° di bawah ufuk, Isya 18°, ihtiyath +2 menit (Dzuhur dan Maghrib +3).
+ *   Dicocokkan dengan jadwal Kemenag 2027 enam kota (Jakarta, Semarang, Surabaya, Makassar, Medan, Jayapura): semua waktu
+ *   ±1 menit, 86% sama persis; Maghrib lebih cepat hanya pada 1 dari 2190 hari. Dengan +2, Maghrib sering 1 menit lebih cepat.
  * - JAKIM (Malaysia): Subuh 18°, Isyak 18°, ihtiyath +1 menit (Zuhur +2). Dicocokkan dengan jadwal resmi e-solat 2026
  *   enam zona (TRG01, WLY01, JHR02, SBH07, SWK08, KDH01) di koordinat kotanya: ±1 menit pada 92–93% hari. Sisanya karena
  *   JAKIM menghitung per zona dari titik rujukan, KlikDash dari lokasi GPS.
@@ -20,7 +22,7 @@ final class PrayerTimes {
 
     /** Per metode: tinggi matahari Subuh dan Isya, lalu ihtiyath (menit) Subuh, Dzuhur, Ashar, Maghrib, Isya. */
     private static final double[][] ALT = {{Math.toRadians(-20), Math.toRadians(-18)}, {Math.toRadians(-18), Math.toRadians(-18)}};
-    private static final int[][] IHTIYATH = {{2, 2, 2, 2, 2}, {1, 2, 1, 1, 1}};
+    private static final int[][] IHTIYATH = {{2, 3, 2, 3, 2}, {1, 2, 1, 1, 1}};
     private static final double SUNSET_ALT = Math.toRadians(-0.833);
     private static final double ASHAR_SHADOW = 1; // Syafi'i; Hanafi = 2
     private static final int PASSES = 3;

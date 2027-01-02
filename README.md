@@ -193,8 +193,8 @@ screen, turn on **FORCE LOCK** and keep KlikPutar installed.
   (such as NWD) may make the Google app ask for one; recognition still works.
 - **Security.** Enabled ADB over WiFi gives full access to the headunit. Only connect the headunit to a
   private network (such as your own phone's hotspot), never to public WiFi.
-- **Prayer-time accuracy** is within ±1 minute of the Kemenag schedule (compared for Jakarta,
-  26 October 2026), and within 1 minute of the JAKIM e-Solat timetable on 92.7% of days (six Malaysian zones, 2026).
+- **Prayer-time accuracy** is within ±1 minute of the Kemenag schedule (compared for six Indonesian
+  cities over all of 2027; 86% match exactly), and within 1 minute of the JAKIM e-Solat timetable on 92.7% of days (six Malaysian zones, 2026).
 
 ## Disclaimer
 
@@ -246,7 +246,7 @@ KlikDash is free. If it saves you time, **[buy me an AI token on Trakteer](https
 - **Audio** (not included): [everyayah.com](https://everyayah.com) / versebyversequran.com, Mishary Rashid
   Alafasy 128 kbps. Follow the license on that site.
 - **Prayer times:** calculated on the device with the Kemenag RI parameters (Subuh 20°, Isya 18°, Shafi'i Asr,
-  +2 minutes ihtiyath), or JAKIM in Malaysia (Subuh 18°, Isyak 18°, +1 minute, Zuhur +2), using the U.S. Naval Observatory's approximate solar coordinates and the Julian day from
+  +2 minutes ihtiyath, +3 for Dzuhur and Maghrib), or JAKIM in Malaysia (Subuh 18°, Isyak 18°, +1 minute, Zuhur +2), using the U.S. Naval Observatory's approximate solar coordinates and the Julian day from
   Meeus' *Astronomical Algorithms*.
 - **Dhikr** (`assets/dzikir.json`): from [KlikBand](https://github.com/ashafizullah/klikband); order and counts from
   [Almanhaj](https://almanhaj.or.id/11518-dzikir-pagi-dan-petang.html), Latin following Hisnul Muslim, Qur'an
