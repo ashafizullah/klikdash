@@ -156,12 +156,13 @@ Di sebagian headunit, layar bisa jadi tegak (vertikal) atau terbalik setelah Kli
 **LAUNCHER BAWAAN** mengembalikan arah aslinya; ketuk tombol itu sebelum uninstall.
 
 1. Bila KlikDash masih terpasang, buka **⚙ › Launcher › TAMPILAN › ORIENTASI LAYAR** dan pilih **MENDATAR**.
-2. Bila belum berhasil, atau KlikDash sudah dihapus, pasang **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.0/klikputar-1.0.0.apk)**, buka, lalu
+2. Bila belum berhasil, atau KlikDash sudah dihapus, pasang **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.1/klikputar-1.0.1.apk)**, buka, lalu
    ketuk **MENDATAR** (atau **PUTAR 180°** bila terbalik) dan **SUDAH BENAR**. Setelah layarnya benar dan **KUNCI PAKSA** mati,
    KlikPutar boleh di-uninstall.
 3. Masih salah? Foto bagian **INFO HEADUNIT** di KlikPutar dan kirim lewat [issue](https://github.com/ashafizullah/klikdash/issues).
 
-KlikPutar masih versi awal: baru diuji di emulator, belum di headunit asli.
+KlikPutar sudah diuji di headunit NWD K2401; headunit lain belum diuji. Bila aplikasi lain terus memutar layar, nyalakan
+**KUNCI PAKSA** dan biarkan KlikPutar terpasang.
 
 ## Catatan
 

@@ -264,9 +264,7 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < orients.length; i++) {
             final int v = omValue[i];
             orients[i] = key(getString(omLabel[i]), v == om, () -> {
-                SystemRotation.forget(prefs.edit()).putInt("orientation", v).apply();
-                Orientation.apply(this); // home dan layar lain menyusul saat tampil lagi (Theme.stale)
-                rebuildKeepScroll();
+                if (v == Orientation.PORTRAIT && v != om && !portrait) askPortrait(); else setOrientation(v);
             });
         }
         look.add(row(getString(R.string.settings_orient_title), getString(R.string.settings_orient_desc), orients));
@@ -1326,6 +1324,21 @@ public class SettingsActivity extends Activity {
         wrap.addView(r, new LinearLayout.LayoutParams(MATCH, WRAP));
         wrap.addView(rule(), ruleParams(true, 0, 0));
         return wrap;
+    }
+
+    private void setOrientation(int v) {
+        SystemRotation.forget(prefs.edit()).putInt("orientation", v).apply();
+        Orientation.apply(this); // home dan layar lain menyusul saat tampil lagi (Theme.stale)
+        rebuildKeepScroll();
+    }
+
+    /** Layar mendatar akan jadi tegak: di headunit yang terpasang mendatar semuanya tampil miring, jadi pastikan dulu. */
+    private void askPortrait() {
+        new Sheet(this, AMBER, getString(R.string.settings_orient_title), getString(R.string.settings_orient_ask_title), HelpVideo.NONE)
+                .text(getString(R.string.settings_orient_ask_text), 0)
+                .key(getString(R.string.settings_orient_ask_yes), false, () -> setOrientation(Orientation.PORTRAIT))
+                .key(getString(R.string.common_cancel).toUpperCase(Lang.locale()), true, null)
+                .show();
     }
 
     void confirmUnlink() {

@@ -51,6 +51,9 @@
     <string name="settings_orient_auto">AUTO</string>
     <string name="settings_orient_landscape">LANDSCAPE</string>
     <string name="settings_orient_portrait">PORTRAIT</string>
+    <string name="settings_orient_ask_title">Turn the screen to portrait?</string>
+    <string name="settings_orient_ask_text">Choose this only if your headunit is mounted upright. On a landscape headunit, everything appears sideways. To undo it, pick LANDSCAPE here.</string>
+    <string name="settings_orient_ask_yes">YES, PORTRAIT</string>
     <string name="settings_method_title">PRAYER TIMES</string>
     <string name="settings_method_desc">Automatic: JAKIM when the headunit\'s time zone is Malaysia, otherwise Kemenag (Indonesia). Now calculated with %1$s.</string>
     <string name="settings_method_auto">AUTO</string>

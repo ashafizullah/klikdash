@@ -155,12 +155,13 @@ On some headunits the screen can turn portrait or upside down after KlikDash is 
 and **STOCK LAUNCHER** puts the original one back; tap it before uninstalling.
 
 1. If KlikDash is still installed, open **⚙ › Launcher › DISPLAY › SCREEN ORIENTATION** and pick **LANDSCAPE**.
-2. If that does not help, or KlikDash is already gone, install **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.0/klikputar-1.0.0.apk)**, open it, and
+2. If that does not help, or KlikDash is already gone, install **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.1/klikputar-1.0.1.apk)**, open it, and
    tap **LANDSCAPE** (or **TURN 180°** if it is upside down), then **YES, KEEP IT**. Once the screen is right and **FORCE LOCK** is
    off, you can uninstall KlikPutar.
 3. Still wrong? Take a photo of **HEADUNIT INFO** in KlikPutar and send it in an [issue](https://github.com/ashafizullah/klikdash/issues).
 
-KlikPutar is an early version: tested on emulators only, not yet on a real headunit.
+KlikPutar has been tested on an NWD K2401 headunit; other headunits are not tested. If another app keeps turning the
+screen, turn on **FORCE LOCK** and keep KlikPutar installed.
 
 ## Notes
 

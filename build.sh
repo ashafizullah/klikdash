@@ -7,8 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION_NAME=${VERSION_NAME:-1.13.2}
-VERSION_CODE=${VERSION_CODE:-94}
+VERSION_NAME=${VERSION_NAME:-1.13.3}
+VERSION_CODE=${VERSION_CODE:-95}
 
 SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 BT=$SDK/build-tools/36.0.0
