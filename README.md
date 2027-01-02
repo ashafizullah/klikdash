@@ -143,9 +143,23 @@ replaces the home screen, and the optional power saver only stops apps you pick 
 | Zlink sent back to home when it opens by itself | First 3 minutes after boot or wake-up | Same as above |
 | Apps blocked from running in the background (`appops RUN_ANY_IN_BACKGROUND/RUN_IN_BACKGROUND ignore`) | Only for apps you switch on in **HEMAT DAYA / POWER SAVER**, or ask TANYA AI / ASK AI to | Tap the app again, or **KEMBALIKAN SEMUA / RESTORE ALL** |
 | KlikDash's ADB key allowed (headunits that ask "Allow USB debugging?") | Once, when you tick **Always allow** the first time KlikDash needs ADB | **Settings › Developer options › Revoke USB debugging authorizations** (this also removes computers you allowed) |
+| System screen direction (`user_rotation`, `accelerometer_rotation`) | When the KlikDash home screen shows and the direction differs from the firmware default or your **SCREEN ORIENTATION** choice (needs ADB on). **Stays after uninstalling** | See [Screen turned portrait or upside down](#screen-turned-portrait-or-upside-down) |
 | KlikDash updated with `pm install` | Only when you tap **Unduh & pasang / Download & install** in Settings | Install an older APK with `adb install -r -d` |
 
 The old NWD launcher is **not removed**. Its process stays because it also handles car info from the CAN bus.
+
+### Screen turned portrait or upside down
+
+On some headunits the screen can turn portrait or upside down after KlikDash is installed or ADB is turned on, and it
+**stays that way even after KlikDash is uninstalled**, because the screen direction is stored in the system settings.
+
+1. If KlikDash is still installed, open **⚙ › Launcher › DISPLAY › SCREEN ORIENTATION** and pick **LANDSCAPE**.
+2. If that does not help, or KlikDash is already gone, install **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.0/klikputar-1.0.0.apk)**, open it, and
+   tap **LANDSCAPE** (or **TURN 180°** if it is upside down), then **YES, KEEP IT**. Once the screen is right and **FORCE LOCK** is
+   off, you can uninstall KlikPutar.
+3. Still wrong? Take a photo of **HEADUNIT INFO** in KlikPutar and send it in an [issue](https://github.com/ashafizullah/klikdash/issues).
+
+KlikPutar is an early version: tested on emulators only, not yet on a real headunit.
 
 ## Notes
 
@@ -183,6 +197,10 @@ The old NWD launcher is **not removed**. Its process stays because it also handl
 ## Disclaimer
 
 **Use at your own risk.** This software is provided "as is", without warranty of any kind (see [LICENSE](LICENSE)).
+By installing KlikDash you accept the risk yourself, including headunit functions that change or stop working.
+
+> 🔄 **A risk that has been reported: the screen turns portrait or upside down**, and does not come back by itself after KlikDash is
+> removed. How to fix it: [Screen turned portrait or upside down](#screen-turned-portrait-or-upside-down).
 
 > ⚠️ **Test before you drive.** After installing KlikDash, with the car parked, check that all of these still work:
 > - **Reverse camera:** shift into R and the camera image must appear right away.

@@ -294,6 +294,10 @@ That surah's recitation has not been downloaded yet. Connect to the internet and
 That is normal. Wireless CarPlay uses the headunit's hotspot, and the headunit cannot run a hotspot and normal
 WiFi at the same time. Download the surahs you want before connecting CarPlay.
 
+**The screen turned portrait or upside down, even after removing KlikDash.**
+Pick **LANDSCAPE** under **⚙ › Launcher › DISPLAY › SCREEN ORIENTATION**, or use the small KlikPutar app. The steps are in the
+[README](../README.md#screen-turned-portrait-or-upside-down).
+
 **Some tiles are empty or say "KETUK UNTUK ISI" ("tap to fill").**
 The stock app for that tile is not on your headunit. Tap the tile and pick another app.
 

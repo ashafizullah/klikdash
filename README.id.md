@@ -144,9 +144,23 @@ di latar.
 | Zlink dikembalikan ke home bila terbuka sendiri | 3 menit pertama setelah boot atau bangun dari tidur | Sama seperti di atas |
 | Aplikasi dilarang jalan di latar (`appops RUN_ANY_IN_BACKGROUND/RUN_IN_BACKGROUND ignore`) | Hanya untuk aplikasi yang Anda nyalakan di **HEMAT DAYA**, atau atas permintaan ke TANYA AI | Ketuk aplikasinya lagi, atau **KEMBALIKAN SEMUA** |
 | Kunci ADB KlikDash diizinkan (headunit yang bertanya "Allow USB debugging?") | Sekali, saat Anda mencentang **Always allow** pertama kali KlikDash butuh ADB | **Pengaturan › Opsi pengembang › Cabut otorisasi debug USB** (komputer yang pernah diizinkan juga ikut dicabut) |
+| Arah layar sistem (`user_rotation`, `accelerometer_rotation`) | Saat home KlikDash tampil dan arah layarnya berbeda dari bawaan firmware atau pilihan di **ORIENTASI LAYAR** (butuh ADB aktif). **Tetap tersimpan setelah uninstall** | Lihat [Layar jadi tegak atau terbalik](#layar-jadi-tegak-atau-terbalik) |
 | KlikDash diperbarui dengan `pm install` | Hanya saat Anda mengetuk **Unduh & pasang** di Pengaturan | Pasang APK lama dengan `adb install -r -d` |
 
 Launcher NWD lama **tidak dihapus**. Prosesnya tetap ada karena juga menangani info mobil dari CAN.
+
+### Layar jadi tegak atau terbalik
+
+Di sebagian headunit, layar bisa jadi tegak (vertikal) atau terbalik setelah KlikDash dipasang atau ADB diaktifkan, dan
+**tetap begitu walau KlikDash sudah di-uninstall**, karena arah layar tersimpan di setelan sistem.
+
+1. Bila KlikDash masih terpasang, buka **⚙ › Launcher › TAMPILAN › ORIENTASI LAYAR** dan pilih **MENDATAR**.
+2. Bila belum berhasil, atau KlikDash sudah dihapus, pasang **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.0/klikputar-1.0.0.apk)**, buka, lalu
+   ketuk **MENDATAR** (atau **PUTAR 180°** bila terbalik) dan **SUDAH BENAR**. Setelah layarnya benar dan **KUNCI PAKSA** mati,
+   KlikPutar boleh di-uninstall.
+3. Masih salah? Foto bagian **INFO HEADUNIT** di KlikPutar dan kirim lewat [issue](https://github.com/ashafizullah/klikdash/issues).
+
+KlikPutar masih versi awal: baru diuji di emulator, belum di headunit asli.
 
 ## Catatan
 
@@ -182,7 +196,11 @@ Launcher NWD lama **tidak dihapus**. Prosesnya tetap ada karena juga menangani i
 ## Disclaimer
 
 **Gunakan dengan risiko sendiri.** Perangkat lunak ini diberikan "apa adanya", tanpa jaminan apa pun
-(lihat [LICENSE](LICENSE)).
+(lihat [LICENSE](LICENSE)). Dengan memasang KlikDash, Anda menanggung sendiri risikonya, termasuk bila ada fungsi headunit yang
+berubah atau terganggu.
+
+> 🔄 **Risiko yang pernah dilaporkan: layar jadi tegak atau terbalik**, dan tidak kembali sendiri setelah KlikDash dihapus. Cara
+> mengatasinya: [Layar jadi tegak atau terbalik](#layar-jadi-tegak-atau-terbalik).
 
 > ⚠️ **Uji dulu sebelum berkendara.** Setelah memasang KlikDash, dalam keadaan mobil diam, pastikan semua ini masih berfungsi:
 > - **Kamera mundur:** masuk gigi R, gambar kamera harus langsung muncul.

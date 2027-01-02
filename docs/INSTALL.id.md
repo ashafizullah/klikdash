@@ -285,6 +285,10 @@ Murattal untuk surah itu belum diunduh. Sambungkan internet, lalu putar lagi ata
 Itu normal. CarPlay nirkabel memakai hotspot headunit, dan headunit tidak bisa menjalankan hotspot dan WiFi
 biasa bersamaan. Unduh surah yang ingin diputar sebelum menyambungkan CarPlay.
 
+**Layar jadi tegak (vertikal) atau terbalik, juga setelah KlikDash dihapus.**
+Pilih **MENDATAR** di **⚙ › Launcher › TAMPILAN › ORIENTASI LAYAR**, atau pakai aplikasi kecil KlikPutar. Langkahnya ada di
+[README](../README.id.md#layar-jadi-tegak-atau-terbalik).
+
 **Ada pintasan yang kosong atau bertulisan "KETUK UNTUK ISI".**
 Aplikasi bawaan untuk pintasan itu tidak ada di headunit Anda. Ketuk pintasan itu, lalu pilih aplikasi lain.
 
