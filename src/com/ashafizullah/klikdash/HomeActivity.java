@@ -157,10 +157,10 @@ public class HomeActivity extends Activity {
         drawer = new HomeDrawer(this);
         status = new HomeStatus(this);
         update = new HomeUpdate(this);
-        // Baru menyala: rotasi sekarang adalah bawaan firmware, catat untuk keepOrientation. Orientasi dipilih di
+        // Baru menyala: rotasi sekarang adalah bawaan firmware, catat untuk SystemRotation. Orientasi dipilih di
         // Pengaturan: rotasi sekarang bisa hasil pilihan itu, bukan bawaan firmware. Hanya home pertama tiap boot:
         // recreate() (mis. onConfigurationChanged setelah Maps memutar layar ke potret) akan mencatat rotasi aplikasi
-        // itu, lalu keepOrientation menyimpannya ke user_rotation dan boot berikutnya mencatatnya lagi; layar terkunci miring.
+        // itu, lalu SystemRotation menyimpannya ke user_rotation dan boot berikutnya mencatatnya lagi; layar terkunci miring.
         if (b == null && SystemClock.elapsedRealtime() < 5 * 60_000L && Orientation.mode(prefs) == Orientation.AUTO) {
             String boot = bootId();
             if (boot == null || !boot.equals(prefs.getString("homeRotationBootId", null))) {
@@ -339,7 +339,7 @@ public class HomeActivity extends Activity {
         if (HomeApps.tileCount(prefs) != shown + 1) { recreate(); return; } // jumlah ubin diganti di Pengaturan
         if (!java.util.Objects.equals(AppPane.now(this, prefs), pane != null ? pane.cn : null)) { recreate(); return; }
         refreshLock(); // PIN bisa diatur atau dihapus di Pengaturan
-        keepOrientation();
+        SystemRotation.keep(this);
         StartApp.attach(this);
         QuranService.listeners.add(onQuran);
         DzikirService.listeners.add(onDzikir);
@@ -650,6 +650,7 @@ public class HomeActivity extends Activity {
             return;
         }
         resumed = false;
+        SystemRotation.pause(this);
         paneWatch.stop();
         quick.close();
         home.removeCallbacks(idle);
@@ -740,8 +741,6 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------------- prefs dan rotasi
 
-    private static volatile Integer nwdRotation;
-
     /**
      * Penanda boot ini dari kernel (berganti tiap boot). Bukan Settings.Global.BOOT_COUNT: home pertama dibuat sebelum
      * Android selesai boot, saat BOOT_COUNT masih angka boot sebelumnya (NWD K2401: home 11:32:46, layar aktif 11:32:47).
@@ -753,54 +752,6 @@ public class HomeActivity extends Activity {
         } catch (java.io.IOException | SecurityException e) {
             return null;
         }
-    }
-
-    /**
-     * Home kembali ke rotasi bawaan firmware. Aplikasi seperti Maps bisa memutar layar ke potret, dan headunit tanpa
-     * sensor putar membiarkannya begitu setelah aplikasi itu ditutup. Firmware NWD mengabaikan setRequestedOrientation
-     * dari home, jadi rotasinya dikembalikan lewat pengaturan sistem (ADB lokal, seperti Tweaks). Rotasi bawaan dicatat
-     * saat headunit baru menyala; NWD: ro.boot.nwd.orientation (atau .rotation). Belum diketahui: dibiarkan (mis. headunit tegak).
-     * Orientasi dipilih di Pengaturan (lihat Orientation): di NWD diputar ke sana dengan cara yang sama, di headunit
-     * lain setRequestedOrientation dari Theme.apply sudah cukup.
-     */
-    /** Property rotasi NWD sebagai Surface.ROTATION_* (0–3), atau -1. degrees: nilainya 0/90/180/270. */
-    private static int nwdProp(String name, boolean degrees) {
-        int v;
-        try { v = Integer.parseInt(HomeSwitch.getprop(name).trim()); } catch (NumberFormatException e) { return -1; }
-        if (v >= 90 && v % 90 == 0) v /= 90; // derajat → Surface.ROTATION_*
-        else if (degrees && v != 0) return -1;
-        return v >= 0 && v <= 3 ? v : -1;
-    }
-
-    void keepOrientation() {
-        // Di thread latar: getprop pertama menjalankan 2–3 proses, ±50–70 ms di onResume saat cold start (atrace).
-        SharedPreferences p = prefs;
-        new Thread(() -> {
-            if (nwdRotation == null) { // getprop menjalankan proses: sekali saja
-                int r = -1;
-                if (HomeSwitch.isNwd()) {
-                    // ro.boot.nwd.orientation (derajat) dulu: arti ro.boot.nwd.rotation beda antar platform. Panel 720x1280
-                    // yang sama: K2401 orientation=90 rotation=1, K4811 (Orca Pro G2+) orientation=90 rotation=0, padahal
-                    // keduanya mendatar di 90°; rotation=0 di K4811 membuat OTOMATIS memutar layar ke tegak.
-                    r = nwdProp("ro.boot.nwd.orientation", true);
-                    if (r < 0) r = nwdProp("ro.boot.nwd.rotation", false);
-                }
-                nwdRotation = r;
-            }
-            // NWD: rotasi bawaan dari firmware, bukan yang dicatat saat boot. Catatan itu bisa salah (home pertama dibuat
-            // sebelum firmware memutar layar, atau rotasi aplikasi lain) dan lalu terkunci lewat user_rotation.
-            int mode = Orientation.mode(p), want = nwdRotation >= 0 ? nwdRotation : p.getInt("homeRotation", -1);
-            if (mode != Orientation.AUTO) {
-                if (!HomeSwitch.isNwd()) return;
-                want = Orientation.rotation(mode, getWindowManager().getDefaultDisplay(), want);
-            }
-            if (want < 0 || want > 3 || getWindowManager().getDefaultDisplay().getRotation() == want) return;
-            boolean free = android.provider.Settings.System.getInt(getContentResolver(),
-                    android.provider.Settings.System.ACCELEROMETER_ROTATION, 0) == 1;
-            // Kunci sebentar ke rotasi itu, lalu kembalikan putar otomatis bila tadinya aktif (rotasi tetap di sana).
-            Tweaks.shellAsync("settings put system accelerometer_rotation 0; settings put system user_rotation " + want
-                    + (free ? "; settings put system accelerometer_rotation 1" : ""));
-        }, "orientation").start();
     }
 
     /** Ambil ulang ubin dan lokasi dari disk (lihat Prefs), juga perubahan dari Pengaturan. */

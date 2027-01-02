@@ -116,4 +116,11 @@
     <string name="split_warn_text">Menjalankan dua aplikasi bersamaan butuh RAM dan prosesor lebih. Di sebagian headunit, terutama yang RAM-nya kecil, layar bisa tersendat atau salah satu aplikasi tertutup sendiri. Hasilnya tergantung spesifikasi headunit masing-masing. Lanjutkan?</string>
     <string name="split_warn_go">LANJUTKAN</string>
     <string name="split_warn_never">JANGAN INGATKAN LAGI</string>
+    <string name="home_turn_tag">ARAH LAYAR</string>
+    <string name="home_turn_title">Layar sudah benar?</string>
+    <string name="home_turn_text">KlikDash baru saja memutar layar. Bila tidak dijawab, layar kembali seperti sebelumnya dalam %1$d detik.</string>
+    <string name="home_turn_yes">SUDAH BENAR</string>
+    <string name="home_turn_no">KEMBALIKAN</string>
+    <string name="home_turn_back">Arah layar dikembalikan. Bisa diatur di ⚙ › Launcher › TAMPILAN › ORIENTASI LAYAR.</string>
+    <string name="home_turn_failed">Arah layar belum bisa dikembalikan karena ADB tidak bisa dihubungi. KlikDash akan bertanya lagi.</string>
 </resources>

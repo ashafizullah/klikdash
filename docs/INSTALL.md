@@ -277,7 +277,7 @@ stopped; turn it off under **⚙ › UPDATES › AUTOMATIC UPDATE CHECK**.
 Open **⚙ › LAUNCHER › SISTEM** (SYSTEM), tap **LAUNCHER BAWAAN** ("stock launcher") and confirm. KlikDash stays installed and can
 be made the home screen again at any time.
 
-To remove KlikDash completely, open **Settings › Apps › KlikDash › Uninstall**. Downloaded recitation audio
+To remove KlikDash completely, tap **LAUNCHER BAWAAN** first so the screen direction is put back too, then open **Settings › Apps › KlikDash › Uninstall**. Downloaded recitation audio
 is deleted with it.
 
 ## FAQ

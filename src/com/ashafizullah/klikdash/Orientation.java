@@ -11,7 +11,7 @@ import android.view.Display;
  * headunit tegak juga didukung. Sebagian headunit memakai panel yang aslinya tegak dan tampak mendatar hanya karena
  * launcher bawaannya mengunci landscape; begitu KlikDash jadi home, layarnya ikut tegak. Di sana pengguna memilih
  * MENDATAR. Dipasang di semua aktivitas lewat {@link Theme#apply} dan {@link Theme#stale}. Firmware NWD mengabaikan
- * permintaan orientasi dari home: HomeActivity.keepOrientation memutarnya lewat pengaturan sistem (ADB lokal).
+ * permintaan orientasi dari home: SystemRotation memutarnya lewat pengaturan sistem (ADB lokal).
  */
 final class Orientation {
     static final int AUTO = 0, LANDSCAPE = 1, PORTRAIT = 2;

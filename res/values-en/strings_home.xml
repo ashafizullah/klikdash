@@ -115,4 +115,11 @@
     <string name="split_warn_text">Running two apps together needs more memory and processing power. On some headunits, especially those with little RAM, the screen may stutter or one of the apps may close by itself. How well it works depends on each headunit\'s specs. Continue?</string>
     <string name="split_warn_go">CONTINUE</string>
     <string name="split_warn_never">DON\'T REMIND ME AGAIN</string>
+    <string name="home_turn_tag">SCREEN DIRECTION</string>
+    <string name="home_turn_title">Is the screen right?</string>
+    <string name="home_turn_text">KlikDash just turned the screen. If you do not answer, it goes back in %1$d seconds.</string>
+    <string name="home_turn_yes">YES, KEEP IT</string>
+    <string name="home_turn_no">GO BACK</string>
+    <string name="home_turn_back">The screen direction was put back. You can set it in ⚙ › Launcher › DISPLAY › SCREEN ORIENTATION.</string>
+    <string name="home_turn_failed">The screen direction could not be put back because ADB cannot be reached. KlikDash will ask again.</string>
 </resources>

@@ -143,7 +143,7 @@ replaces the home screen, and the optional power saver only stops apps you pick 
 | Zlink sent back to home when it opens by itself | First 3 minutes after boot or wake-up | Same as above |
 | Apps blocked from running in the background (`appops RUN_ANY_IN_BACKGROUND/RUN_IN_BACKGROUND ignore`) | Only for apps you switch on in **HEMAT DAYA / POWER SAVER**, or ask TANYA AI / ASK AI to | Tap the app again, or **KEMBALIKAN SEMUA / RESTORE ALL** |
 | KlikDash's ADB key allowed (headunits that ask "Allow USB debugging?") | Once, when you tick **Always allow** the first time KlikDash needs ADB | **Settings › Developer options › Revoke USB debugging authorizations** (this also removes computers you allowed) |
-| System screen direction (`user_rotation`, `accelerometer_rotation`) | When the KlikDash home screen shows and the direction differs from the firmware default or your **SCREEN ORIENTATION** choice (needs ADB on). **Stays after uninstalling** | See [Screen turned portrait or upside down](#screen-turned-portrait-or-upside-down) |
+| System screen direction (`user_rotation`, `accelerometer_rotation`) | When the KlikDash home screen shows and the direction differs from the firmware default or your **SCREEN ORIENTATION** choice (needs ADB on); a direction not yet known to be right is asked about first, and undone if you do not answer within 15 seconds. **Stays after uninstalling** | **STOCK LAUNCHER** (as above) puts it back since 1.13.2; tap it **before** uninstalling. Already stuck: see [Screen turned portrait or upside down](#screen-turned-portrait-or-upside-down) |
 | KlikDash updated with `pm install` | Only when you tap **Unduh & pasang / Download & install** in Settings | Install an older APK with `adb install -r -d` |
 
 The old NWD launcher is **not removed**. Its process stays because it also handles car info from the CAN bus.
@@ -151,7 +151,8 @@ The old NWD launcher is **not removed**. Its process stays because it also handl
 ### Screen turned portrait or upside down
 
 On some headunits the screen can turn portrait or upside down after KlikDash is installed or ADB is turned on, and it
-**stays that way even after KlikDash is uninstalled**, because the screen direction is stored in the system settings.
+**stays that way even after KlikDash is uninstalled**, because the screen direction is stored in the system settings. Since 1.13.2 KlikDash asks before keeping a new direction,
+and **STOCK LAUNCHER** puts the original one back; tap it before uninstalling.
 
 1. If KlikDash is still installed, open **⚙ › Launcher › DISPLAY › SCREEN ORIENTATION** and pick **LANDSCAPE**.
 2. If that does not help, or KlikDash is already gone, install **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.0/klikputar-1.0.0.apk)**, open it, and

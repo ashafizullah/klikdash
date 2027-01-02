@@ -134,6 +134,8 @@ final class HomeSwitch {
 
     static void restore(Activity a, SharedPreferences prefs) {
         if (!isNwd()) {
+            String turn = SystemRotation.restoreCmd(a, prefs);
+            if (!turn.isEmpty()) Tweaks.shellAsync(turn);
             openHomeSettings(a);
             return;
         }
@@ -148,11 +150,11 @@ final class HomeSwitch {
                 .show();
     }
 
-    /** Perintah ADB kembali ke launcher bawaan NWD; {@code prefs} null: launcher bawaan yang umum (lihat Guard). */
+    /** Perintah ADB kembali ke launcher bawaan NWD dan arah layar asli; {@code prefs} null: launcher bawaan yang umum (lihat Guard). */
     static String restoreCmd(Context c, SharedPreferences prefs) {
         String prev = prefs != null ? prefs.getString("nwdPrev", "com.android.launcher") : "com.android.launcher";
         ComponentName stock = stockHome(c, prev);
-        return "setprop " + NWD_PROP + " " + prev
+        return (prefs != null ? SystemRotation.restoreCmd(c, prefs) : "") + "setprop " + NWD_PROP + " " + prev
                 + (stock != null ? "; cmd package set-home-activity " + stock.flattenToShortString() : "")
                 + "; input keyevent KEYCODE_HOME";
     }

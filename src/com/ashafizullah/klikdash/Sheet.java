@@ -125,6 +125,24 @@ final class Sheet {
         return this;
     }
 
+    /** Paragraf yang teksnya berganti selama popup terbuka (mis. hitung mundur). */
+    TextView live(String s) {
+        text(s, 0);
+        return (TextView) body.getChildAt(body.getChildCount() - 1);
+    }
+
+    /** Harus dijawab lewat tombolnya: tombol kembali dan sentuhan di luar tidak menutupnya. */
+    Sheet modal() {
+        d.setCancelable(false);
+        return this;
+    }
+
+    /** Tutup tanpa menjalankan apa pun. */
+    void dismiss() {
+        done = true;
+        d.dismiss();
+    }
+
     /** Langkah bernomor: nomor mono beraksen, lalu teksnya. */
     Sheet step(int n, String s) {
         LinearLayout row = new LinearLayout(a);

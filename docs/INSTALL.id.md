@@ -269,7 +269,7 @@ matikan di **⚙ › PEMBARUAN › CEK UPDATE OTOMATIS**.
 Buka **⚙ › LAUNCHER › SISTEM**, ketuk **LAUNCHER BAWAAN**, lalu konfirmasi. KlikDash tetap terpasang dan bisa dijadikan
 tampilan utama lagi kapan saja.
 
-Mau menghapus KlikDash sepenuhnya? Buka **Pengaturan › Aplikasi › KlikDash › Uninstall**. Audio murattal
+Mau menghapus KlikDash sepenuhnya? Ketuk **LAUNCHER BAWAAN** dulu supaya arah layar ikut dikembalikan, lalu buka **Pengaturan › Aplikasi › KlikDash › Uninstall**. Audio murattal
 yang sudah diunduh ikut terhapus.
 
 ## Tanya jawab

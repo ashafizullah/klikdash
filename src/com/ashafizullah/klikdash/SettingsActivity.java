@@ -264,7 +264,7 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < orients.length; i++) {
             final int v = omValue[i];
             orients[i] = key(getString(omLabel[i]), v == om, () -> {
-                prefs.edit().putInt("orientation", v).apply();
+                SystemRotation.forget(prefs.edit()).putInt("orientation", v).apply();
                 Orientation.apply(this); // home dan layar lain menyusul saat tampil lagi (Theme.stale)
                 rebuildKeepScroll();
             });

@@ -144,7 +144,7 @@ di latar.
 | Zlink dikembalikan ke home bila terbuka sendiri | 3 menit pertama setelah boot atau bangun dari tidur | Sama seperti di atas |
 | Aplikasi dilarang jalan di latar (`appops RUN_ANY_IN_BACKGROUND/RUN_IN_BACKGROUND ignore`) | Hanya untuk aplikasi yang Anda nyalakan di **HEMAT DAYA**, atau atas permintaan ke TANYA AI | Ketuk aplikasinya lagi, atau **KEMBALIKAN SEMUA** |
 | Kunci ADB KlikDash diizinkan (headunit yang bertanya "Allow USB debugging?") | Sekali, saat Anda mencentang **Always allow** pertama kali KlikDash butuh ADB | **Pengaturan › Opsi pengembang › Cabut otorisasi debug USB** (komputer yang pernah diizinkan juga ikut dicabut) |
-| Arah layar sistem (`user_rotation`, `accelerometer_rotation`) | Saat home KlikDash tampil dan arah layarnya berbeda dari bawaan firmware atau pilihan di **ORIENTASI LAYAR** (butuh ADB aktif). **Tetap tersimpan setelah uninstall** | Lihat [Layar jadi tegak atau terbalik](#layar-jadi-tegak-atau-terbalik) |
+| Arah layar sistem (`user_rotation`, `accelerometer_rotation`) | Saat home KlikDash tampil dan arah layarnya berbeda dari bawaan firmware atau pilihan di **ORIENTASI LAYAR** (butuh ADB aktif); arah yang belum pernah terbukti benar ditanyakan dulu, dan dikembalikan bila tidak dijawab dalam 15 detik. **Tetap tersimpan setelah uninstall** | **LAUNCHER BAWAAN** (seperti di atas) mengembalikannya sejak 1.13.2; ketuk itu **sebelum** uninstall. Sudah telanjur: lihat [Layar jadi tegak atau terbalik](#layar-jadi-tegak-atau-terbalik) |
 | KlikDash diperbarui dengan `pm install` | Hanya saat Anda mengetuk **Unduh & pasang** di Pengaturan | Pasang APK lama dengan `adb install -r -d` |
 
 Launcher NWD lama **tidak dihapus**. Prosesnya tetap ada karena juga menangani info mobil dari CAN.
@@ -152,7 +152,8 @@ Launcher NWD lama **tidak dihapus**. Prosesnya tetap ada karena juga menangani i
 ### Layar jadi tegak atau terbalik
 
 Di sebagian headunit, layar bisa jadi tegak (vertikal) atau terbalik setelah KlikDash dipasang atau ADB diaktifkan, dan
-**tetap begitu walau KlikDash sudah di-uninstall**, karena arah layar tersimpan di setelan sistem.
+**tetap begitu walau KlikDash sudah di-uninstall**, karena arah layar tersimpan di setelan sistem. Sejak 1.13.2 KlikDash bertanya dulu sebelum memakai arah baru, dan tombol
+**LAUNCHER BAWAAN** mengembalikan arah aslinya; ketuk tombol itu sebelum uninstall.
 
 1. Bila KlikDash masih terpasang, buka **⚙ › Launcher › TAMPILAN › ORIENTASI LAYAR** dan pilih **MENDATAR**.
 2. Bila belum berhasil, atau KlikDash sudah dihapus, pasang **[KlikPutar (APK, 33 KB)](https://github.com/ashafizullah/klikdash/releases/download/klikputar-1.0.0/klikputar-1.0.0.apk)**, buka, lalu
